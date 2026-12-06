@@ -7,7 +7,7 @@ open QuantumIncompatibility
 #print axioms clifford_resource_chain_strict
 #print axioms clifford_k_compat_gap_identity
 #print axioms clifford_k_compat_gap_strict_pos
-#print axioms clifford_rjm_half_rr_identity
+#print axioms clifford_v1_limiting_dual_identity
 #print axioms jordan_tilted_vs_antipodal_gap_identity
 #print axioms jordan_tilted_primal_margin
 #print axioms jordan_four_ratio_strict_chain
