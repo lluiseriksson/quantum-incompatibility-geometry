@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this research, formalization, or verification code, please cite it as below."
+title: "Exact Quantum Measurement Incompatibility Geometry: Multi-Phase Clifford Soft-Thresholding, Jordan-Lemma Universal Ratios, Second-Order Weight Transitions, Planar Polygons, and MUB Submultiplicativity"
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+    affiliation: "Independent Researcher, Östersund, Sweden"
+    email: editor@airr.science
+version: "1.0.0"
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/lluiseriksson/quantum-incompatibility-geometry"

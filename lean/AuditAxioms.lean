@@ -1,0 +1,29 @@
+import QuantumIncompatibility
+
+open QuantumIncompatibility
+
+#print axioms list_cauchy_schwarz_sq
+#print axioms soft_threshold_kappa_strict_ordering
+#print axioms clifford_resource_chain_strict
+#print axioms clifford_k_compat_gap_identity
+#print axioms clifford_k_compat_gap_strict_pos
+#print axioms clifford_rjm_half_rr_identity
+#print axioms jordan_tilted_vs_antipodal_gap_identity
+#print axioms jordan_tilted_primal_margin
+#print axioms jordan_four_ratio_strict_chain
+#print axioms jordan_antipodal_suboptimality_strict
+#print axioms sion_orthogonality_contradiction
+#print axioms winc_phase2_quadratic_cancellation
+#print axioms winc_phase2_weierstrass_perfect_square
+#print axioms winc_phase_boundary_c0_continuity
+#print axioms winc_phase_boundary_c1_tangency
+#print axioms winc_second_derivative_jump_pos
+#print axioms planar_mgon_parent_parity_no_zero_dot
+#print axioms planar_mgon_resource_strict_ordering
+#print axioms three_pauli_beats_equatorial_circle
+#print axioms five_clifford_beats_bloch_sphere
+#print axioms mub_rr_minus_rg_exact_identity
+#print axioms mub_tensor_submultiplicativity_exact_identity
+#print axioms mub_tensor_submultiplicativity_strict_pos
+#print axioms mub_multicopy_ceiling_strict
+#print axioms mub_overlap_dual_bound_monotonicity

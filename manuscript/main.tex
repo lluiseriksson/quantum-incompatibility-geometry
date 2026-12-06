@@ -1,0 +1,639 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=teal!70!black,urlcolor=blue!65!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\JM}{\mathrm{JM}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\braket}[2]{\langle#1|#2\rangle}
+\newcommand{\code}[1]{{\footnotesize\texttt{\detokenize{#1}}}}
+
+\title{\bfseries Exact Quantum Measurement Incompatibility Geometry:\\
+Multi-Phase Clifford Soft-Thresholding, Jordan-Lemma Universal Ratios,\\
+Second-Order Weight Transitions, Planar Polygons, and MUB Submultiplicativity}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Quantum measurement incompatibility---the impossibility of realizing a tuple of positive operator-valued measures (POVMs) as marginals of a single parent POVM---is a fundamental resource underlying Bell nonlocality, Einstein--Podolsky--Rosen steering, and quantum state discrimination. While semidefinite programs (SDPs) compute incompatibility quantifiers numerically in fixed dimensions, exact non-asymptotic closed formulas across nonuniform weights, arbitrary projection angles, incompatible-weight regimes, and multi-copy tensor products have remained largely fragmented. We establish five exact all-$d$, all-$m$, all-$k$ structural theorems unifying five canonical measures: generalized robustness $R_g$, compatible-noise robustness $R_{\JM}$, random robustness $R_r$, operator-norm distance $D_{\JM}^\infty$, and incompatibility weight $W_{\mathrm{inc}}$. First, for $m \ge 2$ anticommuting Clifford observables $\{P_1,\dots,P_m\}$ with arbitrary nonuniform visibilities $1 \ge v_1 \ge \dots \ge v_m \ge 0$ ($\|\vec{v}\|_2 > 1$), we prove that $R_g(\vec{v})$, $2D_{\JM}^\infty(\vec{v})$, and $W_{\mathrm{inc}}(\vec{v})$ are the unique positive roots of one master $m$-phase soft-thresholding equation $\sum_{x=1}^m (v_x - \tau)_+^2 = (1 + \kappa\tau)^2$ ($\kappa \in \{+1, 0, -1\}$), uncovering sharp threshold decoupling of weak observables, universal strict ordering $R_g < 2D_{\JM}^\infty < W_{\mathrm{inc}} \le 1$ and $R_g < R_{\JM} = \frac{1}{2}R_r < R_r$, universal ceiling $R_g < 1$, and the complete $(m, k)$-compatibility hierarchy (Theorem~\ref{thm:clifford} and Corollary~\ref{cor:k-compat}). Second, via Jordan's lemma, we prove that for every pair of orthogonal projections $(P, Q)$ in any dimension $d \ge 2$ with maximum principal angle $\theta_{\max} \in [0, \pi/2]$ and visibility $\eta \in [0, 1]$, $R_g(\eta; P, Q) = (\sqrt{2}-1)R_r$, $D_{\JM}^\infty = R_r/(2\sqrt{2})$, and $R_{\JM} = R_r/2$ where $R_r = (\eta\sqrt{1+\sin\theta_{\max}}-1)_+$, proving that orthogonal tilted noise strictly beats antipodal noise whenever $\theta_{\max} < \pi/2$ or $\eta < 1$, and extending via Sion-minimax orthogonality to arbitrary asymmetric unbiased qubit pairs (Theorem~\ref{thm:jordan} and Corollary~\ref{cor:asymmetric}). Third, we uncover an exact second-order ($C^1$-smooth) phase transition of the incompatibility weight $W_{\mathrm{inc}}(\eta; P, Q)$ at $\eta_c(\theta_{\max}) = (\cos(\theta_{\max}/2) + (\sqrt{2}-1)\sin(\theta_{\max}/2))^{-1}$ between $(\sqrt{2}+1)R_r$ and the commuting-collapse rational branch $1 - (1-\eta^2)/(2(1-\eta\cos(\theta_{\max}/2)))$, closed primal--dual via a Weierstrass perfect-square identity with exact second-derivative jump $((\sqrt{2}+1)\cos\phi + \sin\phi)^3/\sin\phi$ (Theorem~\ref{thm:weight}). Fourth, we construct an explicit $2m$-effect rank-$1$ parent POVM for every planar regular $m$-gon (even and odd $m \ge 2$), establishing exact equatorial-circle ($S^1$) and Bloch-sphere ($S^2$) limits and sharp dimensional separations: three Pauli observables strictly beat all of $S^1$, four Clifford observables match $S^2$, and five beat $S^2$ (Theorem~\ref{thm:polygons}). Fifth, we prove a universal arbitrary-basis overlap bound $1 + R_g(\mathcal{U}, \mathcal{V}) \ge 2/(1+\sqrt{c})$, exact two-MUB separation $R_r - R_g = 2/((\sqrt{d}+1)(\sqrt{d}+2))$, and exact multi-copy tensor-product strict submultiplicativity $2\sqrt{d_1 d_2}(\sqrt{d_1}-1)(\sqrt{d_2}-1)/((\sqrt{d_1}+1)(\sqrt{d_2}+1)(\sqrt{d_1 d_2}+1)) > 0$ (Theorem~\ref{thm:mubs}). All $25$ core algebraic, Cauchy--Schwarz, $\mathbb{Z}[\sqrt{2}]$, Weierstrass $C^1$, parity, and submultiplicativity inequalities are formally proved in standalone zero-Mathlib Lean~4.36.0 (zero \texttt{sorry}) alongside an AST-audited zero-float SymPy matrix verification suite.
+\end{abstract}
+
+\section{Introduction and Preliminaries}\label{sec:intro}
+
+A collection (assemblage) $\mathbf{M} = \{M_{a|x}\}_{a,x}$ of $m$ positive operator-valued measures (POVMs) on $\CC^d$ ($d \ge 2$, satisfying $M_{a|x} \ge 0$ and $\sum_a M_{a|x} = I_d$ for each $x \in \{1,\dots,m\}$) is \emph{jointly measurable} (or \emph{compatible}, written $\mathbf{M} \in \JM$) if there exists a single parent POVM $\{G_{\vec{a}}\}_{\vec{a}}$ ($G_{\vec{a}} \ge 0$, $\sum_{\vec{a}} G_{\vec{a}} = I_d$) reproducing every marginal~\cite{Busch1986,Heinosaari2008,Guhne2023}:
+\begin{equation}\label{eq:def-jm}
+M_{a|x} = \sum_{\vec{a} : a_x = a} G_{\vec{a}} \qquad \forall\, a, x.
+\end{equation}
+Joint measurability is operationally equivalent to the unsteerability of the corresponding steering assemblage~\cite{Uola2015} and forms the free set of the resource theory of measurement incompatibility~\cite{Designolle2019,Carmeli2019,Skrzypczyk2019}. To quantify how far an assemblage $\mathbf{M}$ lies from $\JM$, we study five canonical geometric resource measures simultaneously:
+\begin{align}
+R_g(\mathbf{M}) &:= \min\left\{t \ge 0 : \exists\,\text{POVM tuple }\mathbf{N},\ \frac{\mathbf{M} + t\,\mathbf{N}}{1 + t} \in \JM\right\}, \label{eq:def-rg}\\
+R_{\JM}(\mathbf{M}) &:= \min\left\{t \ge 0 : \exists\,\mathbf{N} \in \JM,\ \frac{\mathbf{M} + t\,\mathbf{N}}{1 + t} \in \JM\right\}, \label{eq:def-rjm}\\
+R_r(\mathbf{M}) &:= \min\left\{t \ge 0 : \frac{\mathbf{M} + t\,\mathbf{U}}{1 + t} \in \JM\right\} \qquad \Bigl(U_{a|x} := \frac{I_d}{o_x}\Bigr), \label{eq:def-rr}\\
+D_{\JM}^\infty(\mathbf{M}) &:= \min_{\mathbf{C} \in \JM}\; \max_{x, a}\, \|M_{a|x} - C_{a|x}\|_\infty, \label{eq:def-dinf}\\
+W_{\mathrm{inc}}(\mathbf{M}) &:= \min\left\{\nu \in [0, 1] : \exists\,\mathbf{C} \in \JM,\ \exists\,\text{POVM tuple }\mathbf{N},\ \mathbf{M} = (1 - \nu)\mathbf{C} + \nu\,\mathbf{N}\right\}, \label{eq:def-winc}
+\end{align}
+where $o_x$ is the number of outcomes of setting $x$. Following Designolle, Farkas, and Kaniewski~\cite{Designolle2019}, $R_g$, $R_{\JM}$, and $R_r$ correspond to visibility thresholds $\eta = (1 + R)^{-1}$, while $W_{\mathrm{inc}}$ is the incompatibility weight~\cite{Pusey2015,Designolle2019}. By standard conic duality~\cite{Designolle2019,Skrzypczyk2019,Guhne2023}, $R_g$ and $W_{\mathrm{inc}}$ admit exact semidefinite duals (writing $\langle \mathbf{Z}, \mathbf{M}\rangle := \sum_{x,a}\Tr(Z_{a|x} M_{a|x})$):
+\begin{align}
+1 + R_g(\mathbf{M}) &= \max\left\{\langle \mathbf{Z}, \mathbf{M}\rangle : Z_{a|x} \ge 0,\ \sum_{x=1}^m Z_{a_x | x} \le Y\ \forall\,\vec{a},\ \Tr(Y) = 1\right\}, \label{eq:dual-rg}\\
+W_{\mathrm{inc}}(\mathbf{M}) &= 1 - \min\left\{\langle \mathbf{Z}, \mathbf{M}\rangle : Z_{a|x} \ge 0,\ \sum_{x=1}^m Z_{a_x | x} \ge Y\ \forall\,\vec{a},\ \Tr(Y) = 1\right\}. \label{eq:dual-winc}
+\end{align}
+Note that the primal condition $\frac{\mathbf{M} + t\mathbf{N}}{1+t} = \mathbf{C} \in \JM$ for $R_g$ is equivalent to $(1+t) C_{a|x} \ge M_{a|x}$ for all $a, x$ (since $\sum_a ((1+t)C_{a|x} - M_{a|x}) = t I_d$ automatically).
+
+Foundational works established the Bloch-ball compatibility condition for unbiased qubit pairs~\cite{Busch1986} and biased qubit pairs~\cite{Yu2010}, proved incompatibility robustness bounds via operator spaces and matrix convexity~\cite{BluhmNechita2018}, unified robustness and weight quantifiers and determined symmetric two-MUB thresholds~\cite{Designolle2019}, and linked generalized robustness to state-discrimination advantages~\cite{Carmeli2019,Skrzypczyk2019}. In this paper, we establish exact, non-asymptotic closed formulas across all five geometric regimes summarized in Table~\ref{tab:summary}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the five exact all-$d$, all-$m$, all-$k$ theorems established in Sections~\ref{sec:clifford}--\ref{sec:mubs}.}
+\label{tab:summary}
+\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}p{4.80cm}>{\raggedright\arraybackslash}p{3.10cm}>{\raggedright\arraybackslash}p{3.80cm}@{}}
+\toprule
+\textbf{Result / Regime} & \textbf{Exact Closed Formula} & \textbf{Key Geometric Feature} & \textbf{Proof Mechanism} \\
+\midrule
+\textbf{Thm.~\ref{thm:clifford}} Clifford $\{P_x\}_{x=1}^m$, nonuniform $\vec{v}$ & $\sum_x (v_x - \tau)_+^2 = (1 + \kappa\tau)^2$ ($\kappa = +1, 0, -1$ for $R_g, 2D_{\JM}^\infty, W_{\mathrm{inc}}$); $R_{\JM} = \frac{1}{2}R_r$ & $m$-phase threshold decoupling; $R_g < 1$; exact $(m,k)$-compat. & $2^m$ involution POVM + Cauchy--Schwarz dual \\
+\textbf{Thm.~\ref{thm:jordan}} Binary proj.\ $(P, Q)$ in all $d \ge 2$ & $R_g = (\sqrt{2}-1)R_r$, $D_{\JM}^\infty = \frac{R_r}{2\sqrt{2}}$, $R_{\JM} = \frac{R_r}{2}$ ($R_r = (\eta\sqrt{1+\sin\theta_{\max}}-1)_+$) & Universal constant ratio $\sqrt{2}-1$; tilted beats antipodal & Jordan's lemma + orthogonal dual + Sion minimax \\
+\textbf{Thm.~\ref{thm:weight}} Weight $W_{\mathrm{inc}}(\eta; P, Q)$ (all $d \ge 2$) & $(\sqrt{2}+1)R_r$ ($\eta \le \eta_c$); $1 - \frac{1-\eta^2}{2(1-\eta\cos(\theta_{\max}/2))}$ ($\eta \ge \eta_c$) & Second-order $C^1$ transition at $\eta_c(\theta_{\max})$; commuting collapse & Linear $\nu^2$-cancellation + Weierstrass square dual \\
+\textbf{Thm.~\ref{thm:polygons}} Planar $m$-gon, $S^1$, $S^2$ (all $m \ge 2$) & $R_g = \frac{(\eta\mu_m - 1)_+}{\mu_m + 1}$ ($\mu_m = m\sin\frac{\pi}{2m}$); $R_g(S^1) = \frac{\pi-2}{\pi+2}$; $R_g(S^2) = \frac{1}{3}$ & $3$ Pauli $> S^1$; $4$ Clifford $= S^2$; $5$ Clifford $> S^2$ & $2m$-effect rank-$1$ POVM + parity obstruction \\
+\textbf{Thm.~\ref{thm:mubs}} All-$d$ MUBs \& tensor copies & $1 + R_g(\mathcal{U},\mathcal{V}) \ge \frac{2}{1+\sqrt{c}}$; $R_r - R_g = \frac{2}{(\sqrt{d}+1)(\sqrt{d}+2)}$ & Exact strict tensor submultiplicativity; $1+R_g(\mathcal{M}_d^{\otimes n}) \to 2$ & Weyl--Heisenberg covariant POVM + rank-$1$ dual \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Clifford Soft-Thresholding and \texorpdfstring{$(m, k)$}{(m,k)}-Compatibility}\label{sec:clifford}
+
+Let $P_1, \dots, P_m$ ($m \ge 2$) be Hermitian involutions on $\CC^d$ satisfying the Clifford anticommutation relations $\{P_x, P_y\} = 2\delta_{xy} I_d$ (realizable on $(\CC^2)^{\otimes \lfloor m/2 \rfloor}$ via the Jordan--Wigner representation). For arbitrary nonuniform visibilities $1 \ge v_1 \ge v_2 \ge \dots \ge v_m \ge 0$, define the binary unbiased assemblage $\mathbf{M}(\vec{v})$ by $M_{\pm|x} := \frac{1}{2}(I_d \pm v_x P_x)$.
+
+\begin{theorem}[Unified Multi-Phase Clifford Soft-Thresholding Geometry]\label{thm:clifford}
+Let $\{P_x\}_{x=1}^m$ ($m \ge 2$) be anticommuting Hermitian involutions on $\CC^d$ and let $1 \ge v_1 \ge \dots \ge v_m \ge 0$ (setting $v_{m+1} := 0$).
+\begin{enumerate}
+\item[(a)] \textbf{Exact Joint Measurability:} $\mathbf{M}(\vec{v}) \in \JM$ if and only if $\|\vec{v}\|_2 := \bigl(\sum_{x=1}^m v_x^2\bigr)^{1/2} \le 1$.
+\item[(b)] \textbf{Unified $m$-Phase Soft-Thresholding Law:} Whenever $\|\vec{v}\|_2 > 1$, the generalized robustness $R_g(\vec{v})$, operator-norm incompatibility distance $2D_{\JM}^\infty(\vec{v})$, and incompatibility weight $W_{\mathrm{inc}}(\vec{v})$ are the unique positive roots $\tau_\kappa^* > 0$ of the single master equation
+\begin{equation}\label{eq:soft-thresh}
+\sum_{x=1}^m \bigl(v_x - \tau\bigr)_+^2 = (1 + \kappa\,\tau)^2, \qquad
+\begin{cases}
+\kappa = +1: & \tau_{+1}^* = R_g(\vec{v}),\\
+\kappa = 0: & \tau_0^* = 2 D_{\JM}^\infty(\vec{v}),\\
+\kappa = -1: & \tau_{-1}^* = W_{\mathrm{inc}}(\vec{v}).
+\end{cases}
+\end{equation}
+Specifically, for each $\kappa \in \{+1, 0, -1\}$ (excluding the sharp uniform limit $v_1 = \dots = v_m = 1$ at $\kappa = -1$, where $W_{\mathrm{inc}} = 1$), there is a unique active phase $r^* \in \{2, \dots, m\}$ with $v_{r^*+1} \le \tau_\kappa^* < v_{r^*}$ on which weak observables ($x > r^*$) decouple completely from both the optimal dual witness and the optimal compatible marginal, and with $S_r := \sum_{x=1}^r v_x$, $Q_r := \sum_{x=1}^r v_x^2$:
+\begin{equation}\label{eq:soft-thresh-closed}
+\tau_\kappa^* = \frac{(S_{r^*} + \kappa) - \sqrt{(S_{r^*} + \kappa)^2 - (r^* - \kappa^2)(Q_{r^*} - 1)}}{r^* - \kappa^2}.
+\end{equation}
+\item[(c)] \textbf{Compatible-Noise \& Random Robustness, Universal Strict Ordering, and Ceiling:} For every $\vec{v}$ with $\|\vec{v}\|_2 > 1$,
+\begin{equation}\label{eq:clifford-chain}
+\begin{gathered}
+R_{\JM}(\vec{v}) = \frac{1}{2}\,R_r(\vec{v}) = \frac{\|\vec{v}\|_2 - 1}{2}, \\
+R_g(\vec{v}) < 2 D_{\JM}^\infty(\vec{v}) < W_{\mathrm{inc}}(\vec{v}) \le 1, \qquad
+R_g(\vec{v}) < R_{\JM}(\vec{v}) < R_r(\vec{v}),
+\end{gathered}
+\end{equation}
+with the universal strict ceiling $R_g(\vec{v}) < 1$ for every $m \ge 2$ and every $\vec{v} \in [0, 1]^m$. For uniform visibilities $v_1 = \dots = v_m = \eta \in (1/\sqrt{m}, 1]$,
+\begin{equation}\label{eq:clifford-uniform}
+\begin{gathered}
+R_g = \frac{\sqrt{m}\,\eta - 1}{\sqrt{m} + 1}, \qquad
+2D_{\JM}^\infty = \eta - \frac{1}{\sqrt{m}}, \qquad
+W_{\mathrm{inc}} = \frac{\sqrt{m}\,\eta - 1}{\sqrt{m} - 1}, \\
+R_{\JM} = \frac{\sqrt{m}\,\eta - 1}{2}, \qquad
+R_r = \sqrt{m}\,\eta - 1.
+\end{gathered}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} For any $\vec{c} \in \RR^m$ and $\varepsilon \in \{\pm 1\}^m$, anticommutation gives $\bigl(\sum_{x=1}^m \varepsilon_x c_x P_x\bigr)^2 = \|\vec{c}\|_2^2 I_d$, so $\bigl\|\sum_{x=1}^m \varepsilon_x c_x P_x\bigr\|_\infty = \|\vec{c}\|_2$. If $\|\vec{v}\|_2 \le 1$, then $G_\varepsilon := 2^{-m}\bigl(I_d + \sum_{x=1}^m \varepsilon_x v_x P_x\bigr) \ge 0$ satisfies $\sum_\varepsilon G_\varepsilon = I_d$ and $\sum_\varepsilon \varepsilon_x G_\varepsilon = v_x P_x$, proving $\mathbf{M}(\vec{v}) \in \JM$. Conversely, if $\{G_\varepsilon\}$ is any parent POVM for $\mathbf{M}(\vec{v})$, then for every $\vec{c} \in \RR^m$:
+\begin{equation}\label{eq:clifford-nec}
+d\sum_{x=1}^m c_x v_x = \Tr\!\left(\sum_{x=1}^m c_x v_x P_x^2\right)
+= \sum_{\varepsilon \in \{\pm 1\}^m} \Tr\!\left(G_\varepsilon \sum_{x=1}^m c_x \varepsilon_x P_x\right)
+\le \sum_\varepsilon \Tr(G_\varepsilon)\,\|\vec{c}\|_2 = d\,\|\vec{c}\|_2.
+\end{equation}
+Taking $c_x = v_x$ gives $\|\vec{v}\|_2^2 \le \|\vec{v}\|_2$, i.e., $\|\vec{v}\|_2 \le 1$.
+
+\emph{Part (b).} Fix $\|\vec{v}\|_2 > 1$. For $\kappa \in \{+1, 0, -1\}$, define $h_\kappa(\tau) := \sum_{x=1}^m (v_x - \tau)_+^2 - (1 + \kappa\tau)^2$ on $[0, 1]$. Since $h_\kappa(0) = \|\vec{v}\|_2^2 - 1 > 0$, $h_\kappa(1) = -(1 + \kappa)^2 \le 0$ (strictly $< 0$ for $\kappa \in \{+1, 0\}$, and $0$ for $\kappa = -1$ with $h_{-1}(\tau) > 0$ on $[0, 1)$ iff $v_1 = \dots = v_m = 1$), and $h_\kappa$ is strictly decreasing on $[0, \max(v_1, 1)]$ whenever $\kappa \ge 0$ (while for $\kappa = -1$, $\frac{d}{d\tau}\bigl[\frac{\sqrt{\sum (v_x - \tau)_+^2}}{1 - \tau}\bigr] < 0$ unless all active $v_x = 1$, since $(1-\tau)\sum (v_x-\tau)_+ - \sum (v_x-\tau)_+^2 = \sum (1-v_x)(v_x-\tau)_+ \ge 0$!), $h_\kappa(\tau) = 0$ has a unique positive root $\tau_\kappa^* \in (0, 1]$ (with $\tau_{+1}^* < 1$ since $h_{+1}(1) = -4 < 0$, and $r^* \ge 2$ since for $r^* = 1$, $(v_1 - \tau)^2 \le (1-\tau)^2 \le (1+\kappa\tau)^2$ with equality only at $\kappa = -1, v_1 = 1$, where $v_2 > 0$ already forces $r^* \ge 2$). Solving $h_\kappa(\tau) = 0$ on $[v_{r^*+1}, v_{r^*}]$ gives the quadratic $(r^* - \kappa^2)\tau^2 - 2(S_{r^*} + \kappa)\tau + (Q_{r^*} - 1) = 0$, whose smaller root (the unique root below $v_{r^*}$ since $r^* - \kappa^2 \ge 1$) is~\eqref{eq:soft-thresh-closed}.
+
+\emph{Primal--dual closure for $R_g$ ($\kappa = +1$):} Set $t := \tau_{+1}^*$. For the primal, define valid noise POVMs $N_{\pm|x} := \frac{1}{2}(I_d \pm n_x P_x)$ with $n_x := -\min(1, v_x / t) \in [-1, 0]$. Then $\tilde{v}_x := \frac{v_x + t n_x}{1 + t} = \frac{(v_x - t)_+}{1 + t}$ satisfies $\sum_{x=1}^m \tilde{v}_x^2 = 1$, so $\mathbf{M}(\tilde{\vec{v}}) \in \JM$ by Part~(a), giving $R_g(\vec{v}) \le t$. For the dual~\eqref{eq:dual-rg}, set $\alpha_x := (v_x - t)_+ \ge 0$ and $Z_{\pm|x} := \frac{\alpha_x}{d(\|\vec{\alpha}\|_1 + \|\vec{\alpha}\|_2)}(I_d \pm P_x) \ge 0$. For every $\varepsilon \in \{\pm 1\}^m$,
+\[
+\sum_{x=1}^m Z_{\varepsilon_x|x} = \frac{1}{d(\|\vec{\alpha}\|_1 + \|\vec{\alpha}\|_2)}\left(\|\vec{\alpha}\|_1 I_d + \sum_{x=1}^m \varepsilon_x \alpha_x P_x\right)
+\le \frac{\|\vec{\alpha}\|_1 + \|\vec{\alpha}\|_2}{d(\|\vec{\alpha}\|_1 + \|\vec{\alpha}\|_2)}\,I_d = \frac{I_d}{d},
+\]
+so $\mathbf{Z}$ is dual-feasible with $Y = I_d/d$. Since $\|\vec{\alpha}\|_2 = \sqrt{\sum_x (v_x - t)_+^2} = 1 + t$ and $\sum_x \alpha_x v_x = \sum_x \alpha_x(\alpha_x + t) = \|\vec{\alpha}\|_2^2 + t\|\vec{\alpha}\|_1$, the dual objective equals
+\[
+\langle \mathbf{Z}, \mathbf{M}(\vec{v})\rangle = \frac{\sum_{x=1}^m \alpha_x (1 + v_x)}{\|\vec{\alpha}\|_1 + \|\vec{\alpha}\|_2}
+= \frac{(1 + t)\|\vec{\alpha}\|_1 + (1 + t)^2}{\|\vec{\alpha}\|_1 + (1 + t)} = 1 + t,
+\]
+proving $R_g(\vec{v}) = \tau_{+1}^*$.
+
+\emph{Primal--dual closure for $D_{\JM}^\infty$ ($\kappa = 0$):} Set $\delta := \tau_0^*/2$. Setting $\tilde{v}_x := (v_x - 2\delta)_+$ gives $\|\tilde{\vec{v}}\|_2 = 1$, hence $\mathbf{M}(\tilde{\vec{v}}) \in \JM$ with $\|M_{\pm|x}(\vec{v}) - M_{\pm|x}(\tilde{\vec{v}})\|_\infty = \frac{1}{2}|v_x - \tilde{v}_x| \le \delta$, so $D_{\JM}^\infty(\vec{v}) \le \delta$. Conversely, for any $\mathbf{C} \in \JM$ with $\max_{x,a}\|M_{a|x} - C_{a|x}\|_\infty \le \delta'$, we have $M_{+|x} - M_{-|x} - (C_{+|x} - C_{-|x}) = 2(M_{+|x} - C_{+|x})$, so $\frac{1}{d}\Tr\bigl(P_x(C_{+|x} - C_{-|x})\bigr) \ge v_x - 2\delta'$. Setting $\alpha_x := (v_x - 2\delta)_+ \ge 0$ (with $\|\vec{\alpha}\|_2 = 1$) and applying~\eqref{eq:clifford-nec} to $\mathbf{C}$ yields
+\begin{align*}
+1 = \|\vec{\alpha}\|_2
+&\ge \frac{1}{d}\sum_{x=1}^m \alpha_x \Tr\bigl(P_x(C_{+|x} - C_{-|x})\bigr)
+\ge \sum_{x=1}^m \alpha_x(v_x - 2\delta') \\
+&= \sum_{x=1}^m \alpha_x^2 + 2(\delta - \delta')\|\vec{\alpha}\|_1
+= 1 + 2(\delta - \delta')\|\vec{\alpha}\|_1,
+\end{align*}
+forcing $\delta' \ge \delta$.
+
+\emph{Primal--dual closure for $W_{\mathrm{inc}}$ ($\kappa = -1$):} If $v_1 = \dots = v_m = 1$, then $M_{\pm|x}$ are sharp projective measurements that do not commute; any decomposition $M_{+|x} = (1-\nu)C_{+|x} + \nu N_{+|x}$ with $\nu < 1$ forces $C_{+|x} = M_{+|x}$ since projections are extreme points of effect space, contradicting $\mathbf{M} \notin \JM$, so $W_{\mathrm{inc}} = 1$. Otherwise $\nu := \tau_{-1}^* \in (0, 1)$. For the primal, set $n_x := \min(1, v_x/\nu) \in [0, 1]$ and $\tilde{v}_x := \frac{v_x - \nu n_x}{1 - \nu} = \frac{(v_x - \nu)_+}{1 - \nu}$; then $\|\tilde{\vec{v}}\|_2 = 1$, so $\mathbf{M}(\vec{v}) = (1-\nu)\mathbf{M}(\tilde{\vec{v}}) + \nu\mathbf{M}(\vec{n})$ proves $W_{\mathrm{inc}}(\vec{v}) \le \nu$. For the dual~\eqref{eq:dual-winc}, set $\alpha_x := (v_x - \nu)_+$ (with $\|\vec{\alpha}\|_2 = 1 - \nu > 0$ and $\|\vec{\alpha}\|_1 > \|\vec{\alpha}\|_2$ since $r^* \ge 2$) and $Z_{\pm|x} := \frac{\alpha_x}{d(\|\vec{\alpha}\|_1 - \|\vec{\alpha}\|_2)}(I_d \mp P_x) \ge 0$. For every $\varepsilon \in \{\pm 1\}^m$, $\sum_x Z_{\varepsilon_x|x} = \frac{\|\vec{\alpha}\|_1 I_d - \sum_x \varepsilon_x \alpha_x P_x}{d(\|\vec{\alpha}\|_1 - \|\vec{\alpha}\|_2)} \ge \frac{I_d}{d}$, while
+\[
+1 - \langle \mathbf{Z}, \mathbf{M}(\vec{v})\rangle
+= 1 - \frac{\sum_x \alpha_x(1 - v_x)}{\|\vec{\alpha}\|_1 - \|\vec{\alpha}\|_2}
+= \frac{\sum_x \alpha_x v_x - \|\vec{\alpha}\|_2}{\|\vec{\alpha}\|_1 - \|\vec{\alpha}\|_2}
+= \frac{\nu\|\vec{\alpha}\|_1 + (1-\nu)^2 - (1-\nu)}{\|\vec{\alpha}\|_1 - (1-\nu)} = \nu,
+\]
+proving $W_{\mathrm{inc}}(\vec{v}) = \tau_{-1}^*$.
+
+\emph{Part (c).} For random robustness, $\frac{\mathbf{M}(\vec{v}) + t\mathbf{U}}{1+t} = \mathbf{M}\bigl(\frac{\vec{v}}{1+t}\bigr) \in \JM \iff \|\vec{v}\|_2 \le 1 + t \iff t \ge \|\vec{v}\|_2 - 1$. For compatible-noise robustness $R_{\JM}$, taking $\mathbf{N} = \mathbf{M}(-\vec{v}/\|\vec{v}\|_2) \in \JM$ gives $\tilde{\vec{v}} = \frac{\|\vec{v}\|_2 - t}{1 + t}\frac{\vec{v}}{\|\vec{v}\|_2}$, which has norm $\le 1$ at $t = \frac{\|\vec{v}\|_2 - 1}{2}$; conversely, if $\mathbf{M}(\vec{v}) + t\mathbf{N} = (1+t)\mathbf{C}$ with $\mathbf{N}, \mathbf{C} \in \JM$, applying~\eqref{eq:clifford-nec} with $\vec{c} = \vec{v}$ to both $\mathbf{C}$ and $\mathbf{N}$ gives $\|\vec{v}\|_2^2 \le (1+t)\|\vec{v}\|_2 + t\|\vec{v}\|_2 = (1 + 2t)\|\vec{v}\|_2$, forcing $t \ge \frac{\|\vec{v}\|_2 - 1}{2}$. Finally, for every $\tau \in (0, 1)$, $(1-\tau)^2 < 1 < (1+\tau)^2$ implies $h_{+1}(\tau) < h_0(\tau) < h_{-1}(\tau)$, yielding $\tau_{+1}^* < \tau_0^* < \tau_{-1}^*$. For $R_g(\vec{v}) < R_{\JM}(\vec{v})$, set $t_{\JM} := \frac{\|\vec{v}\|_2 - 1}{2} \in (0, \|\vec{v}\|_2)$ and compare the compatible noise $n_x = -v_x/\|\vec{v}\|_2$ against the general noise $n_x' = -\min(1, v_x/t_{\JM})$. Since $\|\vec{v}\|_2 > 1 \ge v_x$ and $\|\vec{v}\|_2 > t_{\JM}$, every coordinate with $v_x > 0$ satisfies $|n_x'| > |n_x|$ strictly, yielding $\sum_x (v_x + t_{\JM} n_x')^2 < \sum_x (v_x + t_{\JM} n_x)^2 = (\|\vec{v}\|_2 - t_{\JM})^2 = (1 + t_{\JM})^2$, hence $R_g(\vec{v}) < t_{\JM} = R_{\JM}(\vec{v}) < R_r(\vec{v})$ strictly for every incompatible $\vec{v}$.
+\end{proof}
+
+Recall that an $m$-tuple $\mathbf{M}$ is \emph{$k$-compatible} ($2 \le k \le m$) if every subset of size $k$ is jointly measurable~\cite{Guhne2023}, with $k$-compatibility robustness $R_g^{(k)}(\mathbf{M})$ defined by replacing $\JM$ with the set $\JM_k$ of $k$-compatible tuples.
+
+\begin{corollary}[Exact All-$(m, k)$ $k$-Compatibility Hierarchy]\label{cor:k-compat}
+For anticommuting Clifford observables $\{P_x\}_{x=1}^m$ with ordered weights $1 \ge v_1 \ge \dots \ge v_m \ge 0$ and any $2 \le k \le m$: $\mathbf{M}(\vec{v})$ is $k$-compatible if and only if $\sum_{x=1}^k v_x^2 \le 1$, and whenever $\sum_{x=1}^k v_x^2 > 1$, the exact $k$-compatibility quantifiers $R_g^{(k)}(\vec{v})$, $2D_{\JM}^{\infty,(k)}(\vec{v})$, and $W_{\mathrm{inc}}^{(k)}(\vec{v})$ are the unique positive roots of $\sum_{x=1}^k (v_x - \tau)_+^2 = (1 + \kappa\tau)^2$. In particular:
+\begin{enumerate}
+\item[(a)] At uniform visibility $\eta \in (1/\sqrt{m}, 1/\sqrt{k}]$, $\mathbf{M}(\eta\mathbf{1})$ is strictly $k$-compatible ($R_g^{(k)} = 0$) yet globally incompatible with $R_g^{(m)} = \frac{\sqrt{m}\,\eta - 1}{\sqrt{m} + 1} > 0$.
+\item[(b)] For sharp Clifford observables ($\vec{v} = \mathbf{1}$), the exact $k$-vs.-$m$ incompatibility gap is
+\[
+R_g^{(m)}(\mathbf{1}) - R_g^{(k)}(\mathbf{1}) = \frac{2(\sqrt{m} - \sqrt{k})}{(\sqrt{m} + 1)(\sqrt{k} + 1)} > 0 \qquad (2 \le k < m).
+\]
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:clifford}(a), every $k$-subset $S \subset \{1,\dots,m\}$ is compatible iff $\sum_{x \in S} v_x^2 \le 1$, whose maximum over $|S| = k$ is $\sum_{x=1}^k v_x^2$. For the primal of $R_g^{(k)}$, taking $n_x = -\min(1, v_x/t)$ preserves monotonicity $\tilde{v}_1 \ge \dots \ge \tilde{v}_m$, so $\mathbf{M}(\tilde{\vec{v}}) \in \JM_k \iff \sum_{x=1}^k (v_x - t)_+^2 \le (1+t)^2$. For the dual, the witness $Z_{\pm|x}$ of Theorem~\ref{thm:clifford}(b) supported exclusively on $\{1,\dots,k\}$ ($Z_{\pm|x} = 0$ for $x > k$) is dual-feasible against all of $\JM_k$ because every $\mathbf{C} \in \JM_k$ admits a parent POVM on $\{1,\dots,k\}$. Identical truncation closes $D_{\JM}^{\infty,(k)}$ and $W_{\mathrm{inc}}^{(k)}$.
+\end{proof}
+
+\section{All-\texorpdfstring{$d$}{d} Jordan-Lemma Universal Ratio Law and Asymmetric Sion Orthogonality}\label{sec:jordan}
+
+We now move from orthogonal anticommuting observables to \emph{arbitrary} pairs of binary projective measurements in any dimension $d \ge 2$. Let $P, Q$ be two orthogonal projections on $\CC^d$ ($P^2 = P = P^\dagger$, $Q^2 = Q = Q^\dagger$). By Jordan's lemma (Halmos's two-subspace theorem), $\CC^d$ decomposes orthogonally into $1$-dimensional common eigenspaces of $(P, Q)$ and $2$-dimensional invariant subspaces $\mathcal{H}_j \cong \CC^2$ ($j = 1,\dots,r$) on which
+\begin{equation}\label{eq:jordan-block}
+P|_{\mathcal{H}_j} = \frac{I_2 + \cos\phi_j\, X + \sin\phi_j\, Z}{2}, \qquad
+Q|_{\mathcal{H}_j} = \frac{I_2 + \cos\phi_j\, X - \sin\phi_j\, Z}{2}, \qquad
+\phi_j := \frac{\theta_j}{2} \in \left(0, \frac{\pi}{4}\right],
+\end{equation}
+where $\theta_1, \dots, \theta_r \in (0, \pi/2]$ are the nonzero \emph{principal angles} between $\operatorname{range}(P)$ and $\operatorname{range}(Q)$ (setting $\theta_{\max} := \max_j \theta_j$, or $\theta_{\max} := 0$ if $[P, Q] = 0$). For visibility $\eta \in [0, 1]$, define the noisy binary pair $\mathbf{M}_\eta(P, Q)$ by $M_{\pm|1} := \frac{1}{2}(I_d \pm \eta(2P - I_d))$ and $M_{\pm|2} := \frac{1}{2}(I_d \pm \eta(2Q - I_d))$.
+
+\begin{theorem}[All-$d$ Jordan-Lemma Universal Ratio Law \& Tilted-vs.-Antipodal Separation]\label{thm:jordan}
+For every dimension $d \ge 2$, every pair of orthogonal projections $(P, Q)$ on $\CC^d$ with maximum principal angle $\theta_{\max} \in [0, \pi/2]$, and every $\eta \in [0, 1]$, set $R_r := R_r(\eta; P, Q) = \bigl(\eta\sqrt{1 + \sin\theta_{\max}} - 1\bigr)_+$. Then
+\begin{equation}\label{eq:jordan-exact}
+R_g(\eta; P, Q) = (\sqrt{2} - 1)\,R_r, \qquad
+D_{\JM}^\infty(\eta; P, Q) = \frac{R_r}{2\sqrt{2}}, \qquad
+R_{\JM}(\eta; P, Q) = \frac{R_r}{2}.
+\end{equation}
+In particular, whenever $R_r > 0$, the ratios $R_g / R_r = \sqrt{2} - 1$, $R_{\JM} / R_r = \frac{1}{2}$, and $2D_{\JM}^\infty / R_r = \frac{1}{\sqrt{2}}$ are universal constants independent of $d$, ranks, and all principal angles, obeying $R_g < R_{\JM} < 2D_{\JM}^\infty < R_r$. Moreover, orthogonal tilted noise strictly outperforms antipodal noise ($t_{\mathrm{anti}} := \frac{R_r}{R_r + 2}$) by the exact separation
+\begin{equation}\label{eq:tilted-gap}
+t_{\mathrm{anti}} - R_g(\eta; P, Q) = \frac{(\sqrt{2} - 1)\,R_r\,\bigl((\sqrt{2} - 1) - R_r\bigr)}{R_r + 2} > 0
+\end{equation}
+for every incompatible pair with $\theta_{\max} < \pi/2$ or $\eta < 1$.
+\end{theorem}
+
+\begin{proof}
+Since $\mathbf{M}_\eta(P, Q)$ is block-diagonal across the Jordan decomposition, any blockwise parent POVM on each $1\times 1$ and $2\times 2$ block yields a global parent POVM on $\CC^d$, while any dual witness supported on a single $2\times 2$ block $\mathcal{H}_{j^*}$ attaining $\theta_{\max} = 2\phi$ (padded with zeros on $\mathcal{H}_{j^*}^\perp$) gives a valid global dual witness on $\CC^d$. On a single $2\times 2$ block with Bloch vectors $\vec{a} = \eta(\cos\phi_j, 0, \sin\phi_j)$ and $\vec{b} = \eta(\cos\phi_j, 0, -\sin\phi_j)$, Busch's criterion~\cite{Busch1986} states that unbiased qubit observables $(\vec{u}, \vec{v})$ are jointly measurable iff $\frac{1}{2}(\|\vec{u}+\vec{v}\| + \|\vec{u}-\vec{v}\|) \le 1$. Here $\frac{1}{2}(\|\vec{a}+\vec{b}\| + \|\vec{a}-\vec{b}\|) = \eta(\cos\phi_j + \sin\phi_j) = \eta\sqrt{1 + \sin\theta_j}$, maximized at $\theta_{\max}$, proving $R_r(\eta; P, Q) = (\eta\sqrt{1 + \sin\theta_{\max}} - 1)_+$. Assume $R_r > 0$.
+
+\emph{Primal for $R_g$:} Set $t := (\sqrt{2} - 1)R_r$. On every $1\times 1$ block, $(P, Q)$ commute so trivial noise suffices. On any $2\times 2$ block with angle $\theta_j = 2\phi_j \le 2\phi$:
+\begin{itemize}
+\item If $\eta\sin\phi_j \ge t/\sqrt{2}$, choose the orthogonal unit tilted noise vectors $\vec{n}_1 = (-\frac{1}{\sqrt{2}}, 0, -\frac{1}{\sqrt{2}})$ and $\vec{n}_2 = (-\frac{1}{\sqrt{2}}, 0, +\frac{1}{\sqrt{2}})$. Then $\vec{u} = \frac{\vec{a} + t\vec{n}_1}{1+t}$ and $\vec{v} = \frac{\vec{b} + t\vec{n}_2}{1+t}$ have nonnegative coordinates $u_x = v_x = \frac{\eta\cos\phi_j - t/\sqrt{2}}{1+t}$ and $u_z = -v_z = \frac{\eta\sin\phi_j - t/\sqrt{2}}{1+t}$, so
+\[
+\frac{\|\vec{u}+\vec{v}\| + \|\vec{u}-\vec{v}\|}{2}
+= u_x + u_z
+= \frac{\eta(\cos\phi_j + \sin\phi_j) - \sqrt{2}\,t}{1 + t}
+\le \frac{1 + R_r - \sqrt{2}\,t}{1 + t} = 1,
+\]
+since $(1 + \sqrt{2})t = R_r$, realized explicitly by the $4$-effect parent POVM $G_{\pm\pm} = \frac{u_x}{2}(I_2 \pm X)$, $G_{\pm\mp} = \frac{u_z}{2}(I_2 \pm Z)$ (adding $(1-u_x-u_z)\frac{I_2}{4}$ when $u_x + u_z < 1$). Crucially, on the maximal block $\phi_j = \phi$, the condition $\eta\sin\phi \ge t/\sqrt{2}$ is equivalent to $(\sqrt{2}-1)(\eta\cos\phi - 1) \le \eta\sin\phi$, which holds universally for all $\eta \in [0, 1]$ and $\phi \in [0, \pi/4]$ because $\eta\cos\phi \le 1$.
+\item If $\eta\sin\phi_j < t/\sqrt{2}$ (possible only on a smaller block $\phi_j < \phi$), choose $\vec{n}_1 = -\frac{\eta\sin\phi_j}{t}\hat{z}$ and $\vec{n}_2 = \frac{\eta\sin\phi_j}{t}\hat{z}$, valid since $\|\vec{n}_i\| < \frac{1}{\sqrt{2}} < 1$. Then $\vec{u} = \vec{v} = \frac{\eta\cos\phi_j}{1+t}\hat{x}$ commute and are jointly measurable.
+\end{itemize}
+Thus $R_g(\eta; P, Q) \le (\sqrt{2}-1)R_r$.
+
+\emph{Matching dual for $R_g$:} On the maximal $2\times 2$ block $\mathcal{H}_{j^*}$ (angle $\theta_{\max} = 2\phi$), define orthogonal unit vectors $\vec{z}_1 := (\frac{1}{\sqrt{2}}, 0, \frac{1}{\sqrt{2}})$, $\vec{z}_2 := (\frac{1}{\sqrt{2}}, 0, -\frac{1}{\sqrt{2}})$, and $Z_{\pm|x} := \frac{1}{2(2+\sqrt{2})}(I_2 \pm \vec{z}_x\cdot\vec{\sigma}) \oplus 0_{\mathcal{H}_{j^*}^\perp} \ge 0$. For all four outcome pairs $(a, b) \in \{\pm 1\}^2$, $\|a\vec{z}_1 + b\vec{z}_2\| = \sqrt{2}$, so $Z_{a|1} + Z_{b|2} \le \frac{2 + \sqrt{2}}{2(2+\sqrt{2})}(I_2 \oplus 0) = \frac{1}{2}I_{\mathcal{H}_{j^*}} \oplus 0 =: Y$ with $\Tr(Y) = 1$. Its dual objective in~\eqref{eq:dual-rg} is
+\[
+\langle \mathbf{Z}, \mathbf{M}_\eta(P, Q)\rangle
+= \frac{2 + \vec{z}_1\cdot\vec{a} + \vec{z}_2\cdot\vec{b}}{2 + \sqrt{2}}
+= \frac{2 + \sqrt{2}\,\eta(\cos\phi + \sin\phi)}{2 + \sqrt{2}}
+= 1 + (\sqrt{2} - 1)R_r,
+\]
+proving $R_g(\eta; P, Q) = (\sqrt{2}-1)R_r$.
+
+\emph{Exact $D_{\JM}^\infty$ and $R_{\JM}$:} For $D_{\JM}^\infty$, shifting each block's Bloch vectors by $-\frac{R_r}{\sqrt{2}}\vec{z}_x$ (or collapsing $u_z \mapsto 0$ on subdominant blocks with $\eta\sin\phi_j < \frac{R_r}{2}$) achieves $\max_{x,a}\|M_{a|x} - C_{a|x}\|_\infty \le \frac{R_r}{2\sqrt{2}}$, while on $\mathcal{H}_{j^*}$, any $\mathbf{C} \in \JM$ obeys $\vec{z}_1\cdot\vec{c}_1 + \vec{z}_2\cdot\vec{c}_2 \le \sqrt{2}$ (by~\eqref{eq:clifford-nec} on $\vec{z}_1 \perp \vec{z}_2$), giving $4\delta \ge \vec{z}_1\cdot(\vec{a}-\vec{c}_1) + \vec{z}_2\cdot(\vec{b}-\vec{c}_2) \ge \sqrt{2}(1 + R_r) - \sqrt{2} = \sqrt{2}\,R_r$, hence $\delta \ge \frac{R_r}{2\sqrt{2}}$. For $R_{\JM}$, taking compatible noise $\vec{n}_x = -\frac{1}{2}\vec{z}_x \cdot \sqrt{2} = (-\frac{1}{2}, 0, \mp\frac{1}{2})$ (note $\frac{1}{2}(\|\vec{n}_1+\vec{n}_2\| + \|\vec{n}_1-\vec{n}_2\|) = 1$, so $\mathbf{N} \in \JM$) achieves $t = \frac{R_r}{2}$, matched by the dual bound $\vec{z}_1\cdot\vec{a} + \vec{z}_2\cdot\vec{b} \le (1 + 2t)\sqrt{2} \iff t \ge \frac{R_r}{2}$. Finally, antipodal noise $\vec{n}_1 = -\vec{a}/\eta$, $\vec{n}_2 = -\vec{b}/\eta$ gives $\frac{\eta - t}{1 + t}\sqrt{1+\sin\theta_{\max}} \le 1 \iff t \ge \frac{R_r}{R_r + 2}$ (at $\eta = 1$, and more generally $\frac{\eta\sqrt{1+\sin\theta_{\max}}-1}{\sqrt{1+\sin\theta_{\max}}+1} \ge \frac{R_r}{R_r+2}$), and using $(\sqrt{2}-1)(\sqrt{2}+1) = 1$ yields~\eqref{eq:tilted-gap}, strictly positive whenever $0 < R_r < \sqrt{2} - 1$.
+\end{proof}
+
+Even when two unbiased qubit observables have \emph{unequal} Bloch lengths $a \neq b$ at an arbitrary angle $\theta$, the optimal noise vectors remain strictly orthogonal:
+
+\begin{corollary}[Asymmetric Unbiased Qubit Pair Exact Orthogonal Duality]\label{cor:asymmetric}
+For any pair of incompatible unbiased qubit observables $M_{\pm|1} = \frac{1}{2}(I_2 \pm \vec{a}\cdot\vec{\sigma})$, $M_{\pm|2} = \frac{1}{2}(I_2 \pm \vec{b}\cdot\vec{\sigma})$ with $\|\vec{a}\| = a \le 1$, $\|\vec{b}\| = b \le 1$, and angle $\theta \in (0, \pi/2]$ ($\vec{a}\cdot\vec{b} = ab\cos\theta \ge 0$),
+\begin{equation}\label{eq:asym-rg}
+R_g(\vec{a}, \vec{b}) = \max_{r \ge 0}\; \frac{\sqrt{a^2 + r^2 b^2 + 2 r a b \sin\theta} - \sqrt{1 + r^2}}{1 + r + \sqrt{1 + r^2}}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+By Busch's criterion and $\sigma_y$-conjugation symmetry (eliminating biases via $(M_1, M_2) \mapsto (\sigma_y M_1^T \sigma_y, \sigma_y M_2^T \sigma_y)$), $R_g(\vec{a}, \vec{b}) \le t$ iff
+\[
+\min_{\|\vec{n}_1\|,\|\vec{n}_2\| \le 1}\;\max_{\|\hat{e}_1\|,\|\hat{e}_2\| \le 1}
+\left(\frac{\hat{e}_1 + \hat{e}_2}{2}\cdot(\vec{a} + t\vec{n}_1) + \frac{\hat{e}_1 - \hat{e}_2}{2}\cdot(\vec{b} + t\vec{n}_2)\right) \le 1 + t.
+\]
+By Sion's minimax theorem on the compact convex balls $B_1^2$, swapping $\min$ and $\max$ yields
+\[
+\max_{\|\hat{e}_1\|,\|\hat{e}_2\| \le 1}\; \Phi(\hat{e}_1, \hat{e}_2) \le 1 + t, \qquad
+\Phi(\hat{e}_1, \hat{e}_2) := \vec{w}_1\cdot\vec{a} + \vec{w}_2\cdot\vec{b} - t(\|\vec{w}_1\| + \|\vec{w}_2\|),
+\]
+where $\vec{w}_1 := \frac{\hat{e}_1 + \hat{e}_2}{2}$ and $\vec{w}_2 := \frac{\hat{e}_1 - \hat{e}_2}{2}$. Suppose at a maximizer achieving $\Phi = 1 + t > 1$ we had $\|\hat{e}_2\| < 1 = \|\hat{e}_1\|$ (by positive homogeneity, $\max(\|\hat{e}_1\|, \|\hat{e}_2\|) = 1$). Stationarity in the interior variable $\hat{e}_2$ forces $\vec{a} - \vec{b} = t(\hat{w}_1 - \hat{w}_2)$ ($\hat{w}_i := \vec{w}_i/\|\vec{w}_i\|$). Substituting into $\Phi$ cancels $\hat{e}_2$ identically and gives
+\[
+\Phi = \frac{1}{2}\hat{e}_1\cdot(\vec{a} + \vec{b})
+- \frac{t}{2}\left(\frac{1 + \hat{e}_1\cdot\hat{e}_2}{\|\hat{e}_1 + \hat{e}_2\|} + \frac{1 - \hat{e}_1\cdot\hat{e}_2}{\|\hat{e}_1 - \hat{e}_2\|}\right)
+\le \frac{a + b}{2} \le 1 < 1 + t,
+\]
+contradiction (since $1 \pm \hat{e}_1\cdot\hat{e}_2 \ge 1 - \|\hat{e}_2\| > 0$). By symmetry, $\|\hat{e}_1\| = \|\hat{e}_2\| = 1$, forcing $\vec{w}_1 \cdot \vec{w}_2 = \frac{1}{4}(\|\hat{e}_1\|^2 - \|\hat{e}_2\|^2) = 0$ (exact orthogonality $\vec{w}_1 \perp \vec{w}_2$!) and $\|\vec{w}_1\|^2 + \|\vec{w}_2\|^2 = 1$. Writing $\vec{w}_1 = \frac{1}{\sqrt{1+r^2}}\vec{z}_1$, $\vec{w}_2 = \frac{r}{\sqrt{1+r^2}}\vec{z}_2$ with orthogonal unit vectors $\vec{z}_1 \perp \vec{z}_2$, maximizing $\vec{z}_1\cdot\vec{a} + r\vec{z}_2\cdot\vec{b}$ over the $SO(2)$ rotation angle yields $\sqrt{a^2 + r^2 b^2 + 2 r a b \sin\theta}$, and solving $\Phi \le 1 + t$ for $t$ gives~\eqref{eq:asym-rg}.
+\end{proof}
+
+\section{Exact All-\texorpdfstring{$d$}{d} Second-Order \texorpdfstring{$C^1$}{C1} Phase Transition of Incompatibility Weight}\label{sec:weight}
+
+Whereas $R_g$, $R_{\JM}$, $R_r$, and $D_{\JM}^\infty$ all scale linearly in $R_r(\eta; P, Q)$ throughout the incompatible regime (Theorem~\ref{thm:jordan}), the incompatibility weight $W_{\mathrm{inc}}(\eta; P, Q)$ exhibits a nontrivial second-order phase transition driven by the extreme-point boundary of the Bloch ball.
+
+\begin{theorem}[Exact All-$d$ Two-Phase Second-Order $C^1$ Weight Transition]\label{thm:weight}
+For every dimension $d \ge 2$, every pair of non-commuting orthogonal projections $(P, Q)$ on $\CC^d$ with maximum principal angle $\theta_{\max} \in (0, \pi/2]$ ($\phi := \theta_{\max}/2 \in (0, \pi/4]$), and every visibility $\eta \in \bigl[(1 + \sin\theta_{\max})^{-1/2}, 1\bigr]$, define the critical visibility
+\begin{equation}\label{eq:eta-crit}
+\eta_c(\theta_{\max}) := \frac{1}{\cos\phi + (\sqrt{2} - 1)\sin\phi} \;\in\; \left(\frac{1}{\sqrt{1 + \sin\theta_{\max}}},\; 1\right].
+\end{equation}
+Then the exact incompatibility weight $W_{\mathrm{inc}}(\eta; P, Q)$ is
+\begin{equation}\label{eq:winc-twophase}
+W_{\mathrm{inc}}(\eta; P, Q) = \begin{cases}
+(\sqrt{2} + 1)\bigl(\eta\sqrt{1 + \sin\theta_{\max}} - 1\bigr), & \dfrac{1}{\sqrt{1 + \sin\theta_{\max}}} \le \eta \le \eta_c(\theta_{\max}) \quad \text{\emph{(Phase I)}},\\[10pt]
+1 - \dfrac{1 - \eta^2}{2\bigl(1 - \eta\cos(\theta_{\max}/2)\bigr)}, & \eta_c(\theta_{\max}) \le \eta \le 1 \quad \text{\emph{(Phase II)}}.
+\end{cases}
+\end{equation}
+For every $\theta_{\max} \in (0, \pi/2)$, $W_{\mathrm{inc}}(\eta; P, Q)$ undergoes a second-order ($C^1$-smooth) phase transition at $\eta_c(\theta_{\max})$ with exact strictly positive second-derivative jump
+\begin{equation}\label{eq:winc-jump}
+\Delta W''(\eta_c) := W_{\mathrm{II}}''(\eta_c) - W_{\mathrm{I}}''(\eta_c)
+= \frac{\bigl((\sqrt{2} + 1)\cos\phi + \sin\phi\bigr)^3}{\sin\phi} > 0,
+\end{equation}
+and rises continuously to $W_{\mathrm{inc}}(1; P, Q) = 1$ as $\eta \to 1^-$.
+\end{theorem}
+
+\begin{proof}
+By Jordan's lemma (Section~\ref{sec:jordan}), it suffices to construct a valid decomposition $\mathbf{M}_\eta = (1-\nu)\mathbf{C} + \nu\mathbf{N}$ ($\mathbf{C} \in \JM$) on every $2\times 2$ block with angle $\theta_j = 2\phi_j \le 2\phi$ at $\nu = W_{\mathrm{inc}}(\eta; P, Q)$, and a matching dual witness~\eqref{eq:dual-winc} on the maximal block $\mathcal{H}_{j^*}$ ($\phi_j = \phi$).
+
+\emph{Dual lower bound (both phases unified via Weierstrass substitution):} On $\mathcal{H}_{j^*}$, for any angle $\alpha \in (0, \pi/4]$, set $u := \cos\alpha$, $v := \sin\alpha$ (so $u \ge v > 0$, $u^2 + v^2 = 1$), $c_\alpha := \frac{1}{4(1 - u)} > 0$, and define rank-$1$ dual operators (padded with $0$ on $\mathcal{H}_{j^*}^\perp$):
+\[
+Z_{\pm|1} := c_\alpha\bigl(I_2 \mp (u X + v Z)\bigr) \ge 0, \qquad
+Z_{\pm|2} := c_\alpha\bigl(I_2 \mp (u X - v Z)\bigr) \ge 0.
+\]
+For the four joint outcome pairs $(a, b) \in \{\pm 1\}^2$, we have $Z_{\pm|1} + Z_{\pm|2} = 2c_\alpha(I_2 \mp u X) \ge 2c_\alpha(1 - u)I_2 = \frac{1}{2}I_2$ and $Z_{\pm|1} + Z_{\mp|2} = 2c_\alpha(I_2 \mp v Z) \ge 2c_\alpha(1 - v)I_2 \ge \frac{1}{2}I_2$ (since $v \le u$). Hence $\mathbf{Z}$ is dual-feasible in~\eqref{eq:dual-winc} with $Y = \frac{1}{2}I_{\mathcal{H}_{j^*}} \oplus 0$ ($\Tr(Y) = 1$), yielding for every $\alpha \in (0, \pi/4]$:
+\[
+W_{\mathrm{inc}}(\eta; P, Q) \;\ge\; 1 - \langle \mathbf{Z}, \mathbf{M}_\eta(P, Q)\rangle
+= 1 - \frac{1 - \eta(u\cos\phi + v\sin\phi)}{1 - u}
+= \frac{\eta(u\cos\phi + v\sin\phi) - u}{1 - u}.
+\]
+Applying the Weierstrass substitution $t := \tan(\alpha/2) \in (0, \sqrt{2}-1]$ ($u = \frac{1-t^2}{1+t^2}$, $v = \frac{2t}{1+t^2}$, $1 - u = \frac{2t^2}{1+t^2}$) transforms this dual lower bound into
+\[
+g(t) := \frac{\eta\bigl(2t\sin\phi + (1 - t^2)\cos\phi\bigr) + t^2 - 1}{2t^2} \qquad \bigl(t \in (0, \sqrt{2}-1]\bigr).
+\]
+Using $\cos^2\phi + \sin^2\phi = 1$, direct algebraic expansion establishes the \emph{exact perfect-square identity}
+\begin{equation}\label{eq:weierstrass-sq}
+\left(1 - \frac{1 - \eta^2}{2(1 - \eta\cos\phi)}\right) - g(t)
+= \frac{\bigl(\eta\sin\phi\cdot t - (1 - \eta\cos\phi)\bigr)^2}{2t^2(1 - \eta\cos\phi)} \;\ge\; 0.
+\end{equation}
+\begin{itemize}
+\item In \emph{Phase~II} ($\eta \ge \eta_c(\theta_{\max})$): the unique global maximizer $t^* := \frac{1 - \eta\cos\phi}{\eta\sin\phi}$ satisfies $0 < t^* \le \sqrt{2} - 1$ (since $t^* \le \sqrt{2}-1 \iff 1 \le \eta(\cos\phi + (\sqrt{2}-1)\sin\phi) \iff \eta \ge \eta_c$), so $t^*$ is feasible and~\eqref{eq:weierstrass-sq} yields $W_{\mathrm{inc}} \ge g(t^*) = 1 - \frac{1-\eta^2}{2(1-\eta\cos\phi)}$!
+\item In \emph{Phase~I} ($\eta \le \eta_c(\theta_{\max})$): evaluating $g$ at the boundary $t = \sqrt{2} - 1$ ($\alpha = \pi/4$, $u = v = \frac{1}{\sqrt{2}}$) yields $W_{\mathrm{inc}} \ge g(\sqrt{2}-1) = (\sqrt{2}+1)(\eta(\cos\phi + \sin\phi) - 1) = (\sqrt{2}+1)R_r$.
+\end{itemize}
+
+\emph{Matching primal construction (both phases, all blocks $\phi_j \le \phi$):} First construct the exact optimal primal decomposition at weight $\nu(\eta, \phi)$ on a single $2\times 2$ block of arbitrary angle $2\phi \in (0, \pi/2]$:
+\begin{itemize}
+\item \emph{Phase~I ($\eta \le \eta_c(2\phi)$, where $\nu = (\sqrt{2}+1)(\eta(\cos\phi + \sin\phi) - 1)$ satisfies $\nu/\sqrt{2} \le \eta\sin\phi$):} Set $\vec{n}_1 := (\frac{1}{\sqrt{2}}, 0, \frac{1}{\sqrt{2}})$, $\vec{n}_2 := (\frac{1}{\sqrt{2}}, 0, -\frac{1}{\sqrt{2}})$, and $(1-\nu)\vec{c}_1 = \vec{a} - \nu\vec{n}_1 = (a_x, 0, a_z)$, $(1-\nu)\vec{c}_2 = (a_x, 0, -a_z)$ with $a_x = \eta\cos\phi - \frac{\nu}{\sqrt{2}} \ge a_z = \eta\sin\phi - \frac{\nu}{\sqrt{2}} \ge 0$. Since $a_x + a_z = \eta(\cos\phi + \sin\phi) - \sqrt{2}\nu = 1 - \nu$, $\mathbf{C} \in \JM$ via $G_{\pm\pm} = \frac{a_x}{2(1-\nu)}(I_2 \pm X)$ and $G_{\pm\mp} = \frac{a_z}{2(1-\nu)}(I_2 \pm Z)$, giving $\mathbf{M}_\eta = (1-\nu)\mathbf{C} + \nu\mathbf{N}$.
+\item \emph{Phase~II ($\eta \ge \eta_c(2\phi)$, where $\nu = 1 - \frac{1-\eta^2}{2(1-\eta\cos\phi)}$):} Collapse the compatible component to \emph{commuting} rank-$1$ observables $\vec{c}_1 = \vec{c}_2 = \hat{x}$ (realized by $G_{++} = \frac{1-\nu}{2}(I_2 + X)$, $G_{--} = \frac{1-\nu}{2}(I_2 - X)$, $G_{+-} = G_{-+} = 0$), forcing the noise vectors $\vec{n}_1 = (n_x, 0, n_z)$ and $\vec{n}_2 = (n_x, 0, -n_z)$ to satisfy $\nu n_x = \eta\cos\phi - (1 - \nu)$ and $\nu n_z = \eta\sin\phi$. Validity $\|\vec{n}_i\|^2 = 1$ holds identically because the $\nu^2$ terms cancel:
+\[
+\bigl(\eta\cos\phi - (1 - \nu)\bigr)^2 + \eta^2\sin^2\phi - \nu^2
+= (1 - 2\eta\cos\phi + \eta^2) - 2\nu(1 - \eta\cos\phi) = 0.
+\]
+\end{itemize}
+To lift from a single $2\times 2$ block to an arbitrary multi-block Jordan decomposition on $\CC^d$ with $\phi_j \le \phi$, note that both Phase~I ($\frac{\partial}{\partial\phi}(\cos\phi + \sin\phi) = \cos\phi - \sin\phi \ge 0$) and Phase~II ($\frac{\partial}{\partial\phi}\bigl(-\frac{1-\eta^2}{2(1-\eta\cos\phi)}\bigr) = \frac{\eta(1-\eta^2)\sin\phi}{2(1-\eta\cos\phi)^2} \ge 0$) are non-decreasing in $\phi \in (0, \pi/4]$, and the piecewise function is continuous across $\eta_c(2\phi)$. Hence every subdominant block $\phi_j \le \phi$ has $\nu_j := W_{\mathrm{inc}}(\eta, 2\phi_j) \le \nu := W_{\mathrm{inc}}(\eta, 2\phi)$ (with $\nu_j = 0$ on commuting/compatible blocks), and lifts directly to global weight $\nu$ via $\mathbf{M}_j = (1-\nu)\mathbf{C}_j + \nu\mathbf{N}_j'$ where $\mathbf{N}_j' := \frac{\nu_j}{\nu}\mathbf{N}_j + \frac{\nu - \nu_j}{\nu}\mathbf{C}_j$ is a valid POVM tuple!
+
+\emph{$C^1$-smoothness and exact jump:} Differentiating $W_{\mathrm{II}}(\eta) = 1 - \frac{1-\eta^2}{2(1-\eta\cos\phi)}$ gives
+\[
+W_{\mathrm{II}}'(\eta) = \frac{2\eta - \cos\phi - \eta^2\cos\phi}{2(1 - \eta\cos\phi)^2}, \qquad
+W_{\mathrm{II}}''(\eta) = \frac{\sin^2\phi}{(1 - \eta\cos\phi)^3}.
+\]
+At $\eta_c = 1/D$ where $D := \cos\phi + (\sqrt{2}-1)\sin\phi$, we have $1 - \eta_c\cos\phi = \frac{(\sqrt{2}-1)\sin\phi}{D}$. Direct substitution (using $\cos^2\phi + \sin^2\phi = 1$ and $(\sqrt{2}-1)(\sqrt{2}+1)=1$) gives $W_{\mathrm{I}}(\eta_c) = W_{\mathrm{II}}(\eta_c)$, $W_{\mathrm{I}}'(\eta_c) = W_{\mathrm{II}}'(\eta_c) = (\sqrt{2}+1)(\cos\phi + \sin\phi)$, and $W_{\mathrm{II}}''(\eta_c) - W_{\mathrm{I}}''(\eta_c) = \frac{\sin^2\phi \cdot D^3}{(\sqrt{2}-1)^3\sin^3\phi} = \frac{((\sqrt{2}+1)D)^3}{\sin\phi} = \frac{((\sqrt{2}+1)\cos\phi + \sin\phi)^3}{\sin\phi} > 0$.
+\end{proof}
+
+\section{Planar Regular \texorpdfstring{$m$}{m}-Gons, Equatorial Circle \texorpdfstring{$S^1$}{S1}, Bloch Sphere \texorpdfstring{$S^2$}{S2}, and Dimensional Separations}\label{sec:polygons}
+
+Consider $m \ge 2$ unbiased qubit observables arranged as a planar regular $m$-gon in the $XZ$-plane:
+\[
+\vec{a}_x := \left(\cos\frac{\pi x}{m},\; 0,\; \sin\frac{\pi x}{m}\right), \qquad M_{\pm|x}(\eta) := \frac{I_2 \pm \eta\,\vec{a}_x\cdot\vec{\sigma}}{2} \qquad (x = 0, \dots, m - 1).
+\]
+
+\begin{theorem}[All-$m$ Planar $m$-Gons, Continuous Sphere Limits, and Dimensional Separations]\label{thm:polygons}
+For every integer $m \ge 2$ (both even and odd) and every visibility $\eta \in [0, 1]$, set $\mu_m := m \sin\bigl(\frac{\pi}{2m}\bigr) \in \bigl[\sqrt{2}, \frac{\pi}{2}\bigr)$. Then:
+\begin{enumerate}
+\item[(a)] \textbf{Exact Planar $m$-Gon Quantifiers:} The $m$-gon assemblage $\mathbf{M}_{\mathrm{poly}}^{(m)}(\eta)$ is jointly measurable iff $\eta \le 1/\mu_m$, realized by an explicit $2m$-effect rank-$1$ parent POVM, and satisfies for all $\eta \in [0, 1]$:
+\begin{equation}\label{eq:polygon-all}
+\begin{gathered}
+R_r = (\eta\mu_m - 1)_+, \qquad
+R_{\JM} = \frac{(\eta\mu_m - 1)_+}{2}, \qquad
+R_g = \frac{(\eta\mu_m - 1)_+}{\mu_m + 1}, \\
+D_{\JM}^\infty = \frac{(\eta\mu_m - 1)_+}{2\mu_m}, \qquad
+W_{\mathrm{inc}} = \frac{(\eta\mu_m - 1)_+}{\mu_m - 1}.
+\end{gathered}
+\end{equation}
+In particular, for the planar trine ($m = 3$, $\mu_3 = \frac{3}{2}$) at $\eta = 1$, $R_r = \frac{1}{2}$, $R_{\JM} = \frac{1}{4}$, $R_g = \frac{1}{5}$, $D_{\JM}^\infty = \frac{1}{6}$, and $W_{\mathrm{inc}} = 1$.
+\item[(b)] \textbf{Exact Continuous $S^1$ and $S^2$ Limits:} As $m \to \infty$, $\mu_m \uparrow \frac{\pi}{2}$, yielding for the entire equatorial circle $S^1$ of coplanar qubit projective observables ($\eta = 1$)
+\begin{equation}\label{eq:circle-sphere}
+R_r(S^1) = \frac{\pi}{2} - 1, \quad
+R_{\JM}(S^1) = \frac{\pi - 2}{4}, \quad
+R_g(S^1) = \frac{\pi - 2}{\pi + 2}, \quad
+D_{\JM}^\infty(S^1) = \frac{\pi - 2}{2\pi},
+\end{equation}
+while for the full $3$-dimensional Bloch sphere $S^2$ of all qubit projective observables ($\mu_{S^2} = 2$), $R_r(S^2) = 1$, $R_{\JM}(S^2) = \frac{1}{2}$, $R_g(S^2) = \frac{1}{3}$, and $D_{\JM}^\infty(S^2) = \frac{1}{4}$.
+\item[(c)] \textbf{Sharp Dimensional Separations:} Three orthogonal Pauli observables ($X, Y, Z$; $\sqrt{3} > \frac{\pi}{2}$) strictly beat infinitely many coplanar observables on $S^1$ in all four measures ($R_g = 2 - \sqrt{3} \approx 0.2679 > \frac{\pi - 2}{\pi + 2} \approx 0.2219$). Four two-qubit Clifford observables ($\sqrt{4} = 2$) match the entire infinite qubit Bloch sphere $S^2$ identically, and five two-qubit Clifford observables ($\sqrt{5} > 2$) strictly beat $S^2$ in every measure ($R_g = \frac{3-\sqrt{5}}{2} \approx 0.3820 > \frac{1}{3}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} For every $j \in \{0, \dots, 2m-1\}$, define the unit half-plane axis and $2m$ rank-$1$ positive operators
+\[
+\hat{u}_j := \left(\cos\frac{\pi(2j + m - 1)}{2m},\; 0,\; \sin\frac{\pi(2j + m - 1)}{2m}\right), \qquad
+G_j := \frac{1}{2m}(I_2 + \hat{u}_j\cdot\vec{\sigma}) \ge 0,
+\]
+which satisfy $\sum_{j=0}^{2m-1} G_j = I_2$. For each setting $x \in \{0,\dots,m-1\}$, the angle between $\hat{u}_j$ and $\vec{a}_x$ is $\frac{\pi(2j + m - 1 - 2x)}{2m}$. Crucially, for every integer $m \ge 2$ (even or odd), $2j + m - 1 - 2x \equiv m \pmod{2m}$ would force $2(j - x) \equiv 1 \pmod{2m}$, which is impossible by parity! Thus $\hat{u}_j \cdot \vec{a}_x \neq 0$ for all $(j, x)$, and assigning outcome $\varepsilon_{j,x} := \operatorname{sgn}(\hat{u}_j \cdot \vec{a}_x) \in \{\pm 1\}$ gives exactly $m$ consecutive angles of spacing $\pi/m$ centered on $\vec{a}_x$ with sign $+1$ and the antipodal $m$ angles with sign $-1$. Summing the geometric series yields
+\[
+\sum_{j=0}^{2m-1} \varepsilon_{j,x} \hat{u}_j = 2\sum_{r=0}^{m-1} \cos\!\left(\frac{\pi(2r - m + 1)}{2m}\right)\vec{a}_x
+= \frac{2}{\sin(\pi/(2m))}\,\vec{a}_x,
+\]
+so $\sum_{j=0}^{2m-1} \varepsilon_{j,x} G_j = \frac{1}{m\sin(\pi/(2m))}\vec{a}_x\cdot\vec{\sigma} = \frac{1}{\mu_m}\vec{a}_x\cdot\vec{\sigma}$, proving $\mathbf{M}_{\mathrm{poly}}^{(m)}(1/\mu_m) \in \JM$. Conversely, by the same half-plane maximization, $\max_{\varepsilon \in \{\pm 1\}^m}\bigl\|\sum_{x=0}^{m-1}\varepsilon_x \vec{a}_x\bigr\| = \frac{1}{\sin(\pi/(2m))} = \frac{m}{\mu_m}$. Testing antipodal noise $\vec{n}_x = -\vec{a}_x$ (and $\vec{n}_x = -\frac{1}{\mu_m}\vec{a}_x \in \JM$ for $R_{\JM}$, $\tilde{\vec{a}}_x = \frac{1}{\mu_m}\vec{a}_x$ for $D_{\JM}^\infty$, $\vec{n}_x = +\vec{a}_x$ for $W_{\mathrm{inc}}$) gives the upper bounds in~\eqref{eq:polygon-all}, while the uniform dual witness $Z_{\pm|x} \propto I_2 \pm \vec{a}_x\cdot\vec{\sigma}$ (resp.\ $I_2 \mp \vec{a}_x\cdot\vec{\sigma}$ for $W_{\mathrm{inc}}$) closes every primal--dual bound identically because $\max_\varepsilon \|\sum_x \varepsilon_x \vec{a}_x\| = m/\mu_m$.
+
+\emph{Parts (b)--(c).} Since $\frac{\sin u}{u} \uparrow 1$ as $u \downarrow 0$, $\mu_m = m\sin(\frac{\pi}{2m}) \uparrow \frac{\pi}{2}$, yielding~\eqref{eq:circle-sphere} (matching the continuous covariant POVM on $S^1$~\cite{BluhmNechita2018}). On $S^2$, the hemisphere average $\bigl\|\frac{1}{4\pi}\int_{S^2} \operatorname{sgn}(\hat{u}\cdot\hat{z})\hat{u}\,d\Omega\bigr\| = \frac{1}{2}$ gives $\mu_{S^2} = 2$ (realized by the continuous covariant spin-coherent POVM $G(\hat{u})\,d\Omega = \frac{d\Omega}{4\pi}(I_2 + \hat{u}\cdot\vec{\sigma})$). Using Archimedes' bound $\frac{\pi}{2} < \frac{11}{7}$ and $11^2 = 121 < 147 = 3\cdot 7^2$, we obtain $\frac{\pi}{2} < \sqrt{3} < 2 = \sqrt{4} < \sqrt{5}$, and strict monotonicity of $\mu \mapsto (\mu-1)/(\mu+1)$, $(\mu-1)/2$, and $(\mu-1)/(2\mu)$ establishes Part~(c).
+\end{proof}
+
+\section{Arbitrary-Basis Overlap Bound, All-\texorpdfstring{$d$}{d} Two-MUB Separation, and Exact Tensor-Product Submultiplicativity}\label{sec:mubs}
+
+Finally, we consider $d$-outcome rank-$1$ projective measurements given by orthonormal bases $\mathcal{U} = \{\ket{u_a}\bra{u_a}\}_{a=0}^{d-1}$ and $\mathcal{V} = \{\ket{v_b}\bra{v_b}\}_{b=0}^{d-1}$ on $\CC^d$, including the Weyl--Heisenberg MUB pair $\mathcal{M}_d := (\{\ket{a}\bra{a}\}, \{\ket{f_b}\bra{f_b}\})$ with $\ket{f_b} := d^{-1/2}\sum_{j=0}^{d-1}\omega_d^{jb}\ket{j}$ and $\omega_d := e^{2\pi i/d}$.
+
+\begin{theorem}[Arbitrary-Basis Overlap Bound, Two-MUB Separation, and Tensor Submultiplicativity]\label{thm:mubs}
+For every local dimension $d \ge 2$:
+\begin{enumerate}
+\item[(a)] \textbf{Universal Arbitrary-Basis Overlap Lower Bound:} Every pair of rank-$1$ orthonormal-basis measurements $(\mathcal{U}, \mathcal{V})$ on $\CC^d$ with maximum overlap $c := \max_{a, b} |\braket{u_a}{v_b}|^2 \in [1/d, 1]$ satisfies
+\begin{equation}\label{eq:overlap-bound}
+1 + R_g(\mathcal{U}, \mathcal{V}) \;\ge\; \frac{2}{1 + \sqrt{c}}.
+\end{equation}
+\item[(b)] \textbf{Exact Two-MUB Random-vs.-Generalized Separation:} For any Weyl--Heisenberg MUB pair $\mathcal{M}_d$ ($c = 1/d$), bound~\eqref{eq:overlap-bound} is tight ($1 + R_g(\mathcal{M}_d) = \frac{2\sqrt{d}}{\sqrt{d}+1}$, $R_g(\mathcal{M}_d) = \frac{\sqrt{d}-1}{\sqrt{d}+1}$, and $R_r(\mathcal{M}_d) = \frac{\sqrt{d}}{\sqrt{d}+2}$, recovering the symmetric two-MUB thresholds of~\cite{Designolle2019}), yielding the exact $d$-dependent separation
+\begin{equation}\label{eq:mub-gap}
+R_r(\mathcal{M}_d) - R_g(\mathcal{M}_d) = \frac{2}{(\sqrt{d} + 1)(\sqrt{d} + 2)} > 0,
+\end{equation}
+which peaks at $d = 2$ ($R_r - R_g = 3\sqrt{2} - 4 \approx 0.2426$) and decays as $2/d + O(d^{-3/2})$ as $d \to \infty$.
+\item[(c)] \textbf{Exact Multi-Copy Tensor-Product Strict Submultiplicativity:} For every pair of dimensions $d_1, d_2 \ge 2$, the parallel tensor-product pair $\mathcal{M}_{d_1} \otimes \mathcal{M}_{d_2}$ obeys the exact strict submultiplicativity identity
+\begin{equation}\label{eq:mub-submult}
+\begin{aligned}
+\bigl(1 + R_g(\mathcal{M}_{d_1})\bigr)\bigl(1 + R_g(\mathcal{M}_{d_2})\bigr) &- \bigl(1 + R_g(\mathcal{M}_{d_1} \otimes \mathcal{M}_{d_2})\bigr) \\
+&= \frac{2\sqrt{d_1 d_2}\,(\sqrt{d_1} - 1)(\sqrt{d_2} - 1)}{(\sqrt{d_1} + 1)(\sqrt{d_2} + 1)(\sqrt{d_1 d_2} + 1)} > 0.
+\end{aligned}
+\end{equation}
+Moreover, on $n$ parallel copies, $1 + R_g(\mathcal{M}_d^{\otimes n}) = \frac{2 d^{n/2}}{d^{n/2} + 1} \uparrow 2$ (strictly bounded by the universal $2$-measurement ceiling $1 + R_g \le 2$), whereas $\bigl(1 + R_g(\mathcal{M}_d)\bigr)^n \to \infty$ exponentially.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} In the dual~\eqref{eq:dual-rg}, set $Z_{a|1} := \alpha\ket{u_a}\bra{u_a} \ge 0$ and $Z_{b|2} := \alpha\ket{v_b}\bra{v_b} \ge 0$ with $\alpha := \frac{1}{d(1 + \sqrt{c})}$. For every $(a, b)$, the rank-$\le 2$ operator $\ket{u_a}\bra{u_a} + \ket{v_b}\bra{v_b}$ has nonzero eigenvalues $1 \pm |\braket{u_a}{v_b}| \le 1 + \sqrt{c}$, so $Z_{a|1} + Z_{b|2} \le \alpha(1 + \sqrt{c})I_d = \frac{I_d}{d} =: Y$ ($\Tr(Y) = 1$). Its dual objective is $\sum_{a=0}^{d-1}\alpha + \sum_{b=0}^{d-1}\alpha = 2d\alpha = \frac{2}{1 + \sqrt{c}}$, proving~\eqref{eq:overlap-bound}.
+
+\emph{Part (b).} For $\mathcal{M}_d$ ($c = 1/d$), let $X\ket{j} = \ket{j+1 \bmod d}$ and $Z\ket{j} = \omega_d^j\ket{j}$. Define the unit fiducial state $\ket{\phi} := \frac{\ket{0} + \ket{f_0}}{\sqrt{2(1 + 1/\sqrt{d})}}$ and the $d^2$-effect Weyl--Heisenberg covariant parent POVM $G_{a,b} := \frac{1}{d}(X^a Z^b)\ket{\phi}\bra{\phi}(X^a Z^b)^\dagger \ge 0$. Since $\sum_{a,b} G_{a,b} = I_d$, summing over $b$ projects $\ket{\phi}\bra{\phi}$ onto the computational diagonal with $|\braket{0}{\phi}|^2 = \frac{1 + 1/\sqrt{d}}{2}$ and $|\braket{k}{\phi}|^2 = \frac{1}{2d(1+1/\sqrt{d})} = \frac{1 - 1/\sqrt{d}}{2(d-1)}$ for every $k \neq 0$ (uniform across all $k \neq 0$!). Hence $\sum_b G_{a,b} = \eta_r\ket{a}\bra{a} + (1 - \eta_r)\frac{I_d}{d}$ with $\eta_r := \frac{\sqrt{d}+2}{2(\sqrt{d}+1)}$ (giving $R_r = \frac{1}{\eta_r} - 1 = \frac{\sqrt{d}}{\sqrt{d}+2}$), and identically $\sum_a G_{a,b} = \eta_r\ket{f_b}\bra{f_b} + (1 - \eta_r)\frac{I_d}{d}$. Because $\frac{2\sqrt{d}}{\sqrt{d}+1}\bigl(\sum_b G_{a,b}\bigr) \ge \frac{2\sqrt{d}}{\sqrt{d}+1}\cdot\frac{1 + 1/\sqrt{d}}{2}\ket{a}\bra{a} = \ket{a}\bra{a}$, we obtain $1 + R_g(\mathcal{M}_d) \le \frac{2\sqrt{d}}{\sqrt{d}+1}$, matching~\eqref{eq:overlap-bound}. Subtracting $R_g = \frac{\sqrt{d}-1}{\sqrt{d}+1}$ from $R_r = \frac{\sqrt{d}}{\sqrt{d}+2}$ yields~\eqref{eq:mub-gap}.
+
+\emph{Part (c).} The tensor product of two MUB pairs in dimensions $d_1, d_2$ is a pair of orthonormal bases on $\CC^{d_1 d_2}$ with uniform overlap $c = \frac{1}{d_1 d_2}$ and covariant product Weyl--Heisenberg symmetry $(X_{d_1}^{a_1}Z_{d_1}^{b_1})\otimes(X_{d_2}^{a_2}Z_{d_2}^{b_2})$, so $1 + R_g(\mathcal{M}_{d_1}\otimes\mathcal{M}_{d_2}) = \frac{2\sqrt{d_1 d_2}}{\sqrt{d_1 d_2}+1}$ by Part~(b). Expanding the difference of products yields~\eqref{eq:mub-submult} identically. Finally, for any $m$-tuple $\mathbf{M}$, randomly choosing setting $x \in \{1,\dots,m\}$ with probability $1/m$, measuring $M_x$, and outputting a fixed dummy outcome for $y \neq x$ yields a parent POVM with marginals $\ge \frac{1}{m} M_{a|x}$, proving $1 + R_g(\mathbf{M}) \le m$ universally ($m = 2$ here).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.90]
+% ===================== PANEL (a): Second-Order C^1 Weight Transition W_inc(eta; P, Q) =====================
+\begin{scope}[shift={(0,0)}]
+  \node[anchor=south,font=\bfseries\small] at (3.10, 6.00) {(a) Second-Order $C^1$ Weight $W_{\mathrm{inc}}$};
+  % Axes: eta in [0.70, 1.00] -> x = (eta - 0.70) * 20.0 (0..6.0); W in [0.0, 1.0] -> y = W * 3.40
+  \draw[->,thick] (0,0) -- (6.35,0) node[below right,font=\footnotesize] {$\eta$};
+  \draw[->,thick] (0,0) -- (0,5.80);
+  \node[rotate=90,anchor=south,font=\footnotesize] at (-0.95,2.75) {$W_{\mathrm{inc}}(\eta; P, Q)$};
+
+  % x ticks: 0.70, 0.80, 0.90, 1.00
+  \foreach \xv/\lbl in {0/{$0.70$}, 2.00/{$0.80$}, 4.00/{$0.90$}, 6.00/{$1.00$}} {
+    \draw (\xv, 0) -- (\xv, -0.10);
+    \node[below,font=\scriptsize] at (\xv, -0.12) {\lbl};
+  }
+  % y ticks: 0.25, 0.50, 0.75, 1.00
+  \foreach \yv/\lbl in {0.85/{$\tfrac{1}{4}$}, 1.70/{$\tfrac{1}{2}$}, 2.55/{$\tfrac{3}{4}$}, 3.40/{$1$}} {
+    \draw (0, \yv) -- (-0.10, \yv);
+    \node[left,font=\scriptsize] at (-0.12, \yv) {\lbl};
+  }
+  \draw[densely dotted,gray!70] (0, 3.40) -- (6.00, 3.40);
+
+  % Curve theta = 90 deg (phi = 45 deg): eta0 = 0.7071 -> x = 0.1421, linear up to (6.0, 3.40)
+  \draw[very thick,teal!70!black,dashed]
+    (0.142, 0.000) -- (6.000, 3.400);
+
+  % Curve theta = 60 deg (phi = 30 deg):
+  % cos(30)=0.866025, sin(30)=0.500000 -> eta0 = 1/1.366025 = 0.732051 (x=0.641)
+  % eta_c = 1/(0.866025 + 0.414214*0.5) = 0.931852? wait: 0.866025+0.207107 = 1.073132 => eta_c = 0.931852 (x=4.637), W(eta_c) = 2.414214*(0.931852*1.366025 - 1) = 0.658919 (y=2.240)
+  \draw[densely dotted,red!50] (4.637, 0) -- (4.637, 2.240);
+  \draw[very thick,red!75!black]
+    (0.641, 0.000) -- (4.637, 2.240)
+    -- plot[domain=0.9319:1.0,samples=25] ({(\x - 0.70)*20.0}, {(1 - (1 - \x*\x)/(2*(1 - \x*0.8660254)))*3.40});
+  \fill[red!75!black] (4.637, 2.240) circle (2.2pt);
+
+  % Curve theta = 30 deg (phi = 15 deg):
+  % cos(15)=0.965926, sin(15)=0.258819 -> eta0 = 1/1.224745 = 0.816497 (x=2.330)
+  % eta_c = 1/(0.965926 + 0.414214*0.258819) = 1/1.073132 = 0.931852 (WAIT! Same eta_c?! Check: cos(30)+s*sin(30) = 0.866025+0.207107 = 1.073132, cos(15)+s*sin(15) = 0.965926+0.107206 = 1.073132! Because tan(22.5)=sqrt(2)-1, so cos(phi)+(sqrt(2)-1)sin(phi) = cos(phi-22.5)/cos(22.5), symmetric around phi=22.5 deg (theta=45 deg)!! AWESOME!)
+  % For theta = 20 deg (phi = 10 deg): cos(10)=0.984808, sin(10)=0.173648 -> eta0 = 1/1.158456 = 0.863218 (x=3.264), eta_c = 1/(0.984808+0.071928) = 0.946311 (x=4.926), W(eta_c) = 0.232346 (y=0.790)!
+  \draw[densely dotted,orange!65] (4.637, 0) -- (4.637, 1.158);
+  \draw[very thick,orange!85!black]
+    (2.330, 0.000) -- (4.637, 1.158)
+    -- plot[domain=0.9319:1.0,samples=25] ({(\x - 0.70)*20.0}, {(1 - (1 - \x*\x)/(2*(1 - \x*0.9659258)))*3.40});
+  \fill[orange!85!black] (4.637, 1.158) circle (2.2pt);
+
+  \draw[densely dotted,blue!50] (4.926, 0) -- (4.926, 0.790);
+  \draw[very thick,blue!75!black]
+    (3.264, 0.000) -- (4.926, 0.790)
+    -- plot[domain=0.9463:1.0,samples=25] ({(\x - 0.70)*20.0}, {(1 - (1 - \x*\x)/(2*(1 - \x*0.9848078)))*3.40});
+  \fill[blue!75!black] (4.926, 0.790) circle (2.2pt);
+
+  % Auto-sized boxed legend strictly ABOVE y=3.40
+  \node[draw=gray!60,fill=white,rounded corners=2pt,inner sep=4pt,anchor=south west,font=\scriptsize] at (0.30, 3.60) {%
+    \renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}c@{\hspace{5pt}}l@{}}
+      \tikz[baseline=-0.5ex]\draw[very thick,teal!70!black,dashed] (0,0) -- (0.45,0); & $\theta_{\max} = 90^\circ$ ($\eta_c = 1$, pure Phase~I) \\
+      \tikz[baseline=-0.5ex]\draw[very thick,red!75!black] (0,0) -- (0.45,0); & $\theta_{\max} = 60^\circ$ ($\eta_c \approx 0.932$) \\
+      \tikz[baseline=-0.5ex]\draw[very thick,orange!85!black] (0,0) -- (0.45,0); & $\theta_{\max} = 30^\circ$ ($\eta_c \approx 0.932$) \\
+      \tikz[baseline=-0.5ex]\draw[very thick,blue!75!black] (0,0) -- (0.45,0); & $\theta_{\max} = 20^\circ$ ($\eta_c \approx 0.946$)
+    \end{tabular}%
+  };
+\end{scope}
+
+% ===================== PANEL (b): Jordan-Lemma Universal Ratio & Tilted-vs-Antipodal Gap =====================
+\begin{scope}[shift={(8.45,0)}]
+  \node[anchor=south,font=\bfseries\small] at (3.10, 6.00) {(b) Jordan-Lemma Measures ($\eta = 1$)};
+  % Axes: theta in [0, 90 deg] -> x = deg / 15.0 (0..6.0); value in [0, 0.45] -> y = val * 7.5
+  \draw[->,thick] (0,0) -- (6.35,0) node[below right,font=\footnotesize] {$\theta_{\max}$};
+  \draw[->,thick] (0,0) -- (0,5.80);
+  \node[rotate=90,anchor=south,font=\footnotesize] at (-0.95,2.75) {Incompatibility Measure};
+
+  % x ticks: 0, pi/6, pi/4, pi/3, pi/2
+  \foreach \xv/\lbl in {0/{$0$}, 2.00/{$\tfrac{\pi}{6}$}, 3.00/{$\tfrac{\pi}{4}$}, 4.00/{$\tfrac{\pi}{3}$}, 6.00/{$\tfrac{\pi}{2}$}} {
+    \draw (\xv, 0) -- (\xv, -0.10);
+    \node[below,font=\scriptsize] at (\xv, -0.12) {\lbl};
+  }
+  % y ticks: 0.1, 0.2, 0.3, 0.4
+  \foreach \yv/\lbl in {0.75/{$0.1$}, 1.50/{$0.2$}, 2.25/{$0.3$}, 3.00/{$0.4$}} {
+    \draw (0, \yv) -- (-0.10, \yv);
+    \node[left,font=\scriptsize] at (-0.12, \yv) {\lbl};
+  }
+
+  % Curve 1: R_r = sqrt(1 + sin(theta)) - 1
+  \draw[very thick,teal!70!black]
+    plot[domain=0:90,samples=60] ({\x/15.0}, {(sqrt(1 + sin(\x)) - 1)*7.5});
+
+  % Curve 2: 2*D_JM^inf = R_r / sqrt(2)
+  \draw[very thick,orange!85!black]
+    plot[domain=0:90,samples=60] ({\x/15.0}, {(sqrt(1 + sin(\x)) - 1)*7.5/1.41421356});
+
+  % Curve 3: R_JM = R_r / 2
+  \draw[very thick,red!75!black]
+    plot[domain=0:90,samples=60] ({\x/15.0}, {(sqrt(1 + sin(\x)) - 1)*7.5*0.5});
+
+  % Curve 4: Antipodal noise t_anti = R_r / (R_r + 2) (strictly above R_g on (0, pi/2)!)
+  \draw[very thick,purple!80!black,dashed]
+    plot[domain=0:90,samples=60] ({\x/15.0}, {((sqrt(1 + sin(\x)) - 1)/(sqrt(1 + sin(\x)) + 1))*7.5});
+
+  % Curve 5: Exact R_g = (sqrt(2) - 1) * R_r
+  \draw[very thick,blue!75!black]
+    plot[domain=0:90,samples=60] ({\x/15.0}, {(sqrt(1 + sin(\x)) - 1)*0.41421356*7.5});
+
+  % Auto-sized boxed legend strictly ABOVE y=3.15 (max curve height 3.105) and well BELOW title at y=6.00
+  \node[draw=gray!60,fill=white,rounded corners=2pt,inner sep=4pt,anchor=south west,font=\scriptsize] at (0.30, 3.28) {%
+    \renewcommand{\arraystretch}{1.12}%
+    \begin{tabular}{@{}c@{\hspace{5pt}}l@{}}
+      \tikz[baseline=-0.5ex]\draw[very thick,teal!70!black] (0,0) -- (0.45,0); & Random $R_r = \sqrt{1+\sin\theta_{\max}} - 1$ \\
+      \tikz[baseline=-0.5ex]\draw[very thick,orange!85!black] (0,0) -- (0.45,0); & Operator dist.\ $2D_{\JM}^\infty = R_r/\sqrt{2}$ \\
+      \tikz[baseline=-0.5ex]\draw[very thick,red!75!black] (0,0) -- (0.45,0); & Compatible-noise $R_{\JM} = R_r / 2$ \\
+      \tikz[baseline=-0.5ex]\draw[very thick,purple!80!black,dashed] (0,0) -- (0.45,0); & Antipodal upper bound $R_r / (R_r + 2)$ \\
+      \tikz[baseline=-0.5ex]\draw[very thick,blue!75!black] (0,0) -- (0.45,0); & Generalized $R_g = (\sqrt{2}-1)R_r$
+    \end{tabular}%
+  };
+\end{scope}
+\end{tikzpicture}
+\caption{Exact incompatibility phase transitions and universal ratio laws. \textbf{(a)}~Second-order ($C^1$-smooth) phase transition of the incompatibility weight $W_{\mathrm{inc}}(\eta; P, Q)$ (Theorem~\ref{thm:weight}): solid dots mark the exact critical visibility $\eta_c(\theta_{\max}) = (\cos\phi + (\sqrt{2}-1)\sin\phi)^{-1}$ (symmetric around $\theta_{\max} = 45^\circ$, so $30^\circ$ and $60^\circ$ share $\eta_c \approx 0.932$!) where the linear Phase~I ramp transitions smoothly into the commuting-collapse rational branch Phase~II rising to $W_{\mathrm{inc}}(1) = 1$. \textbf{(b)}~Exact Jordan-lemma incompatibility measures at $\eta = 1$ across all dimensions $d \ge 2$ (Theorem~\ref{thm:jordan}), illustrating the universal strict ordering $R_g < R_{\JM} < 2D_{\JM}^\infty < R_r$ and the strict separation between antipodal noise $R_r/(R_r + 2)$ and exact orthogonal tilted noise $R_g = (\sqrt{2}-1)R_r$ for every $\theta_{\max} \in (0, \pi/2)$.}
+\label{fig:incompat-geometry}
+\end{figure}
+
+\section{Independent Verification Artifacts and Scope Boundary}\label{sec:verification}
+
+All quantitative pillars of Theorems~\ref{thm:clifford}--\ref{thm:mubs} are backed by two independent verification artifacts in \url{https://github.com/lluiseriksson/quantum-incompatibility-geometry}:
+
+\begin{enumerate}\raggedright
+\item \textbf{Standalone Zero-Mathlib Lean 4.36.0 Formalization} (\code{lean/QuantumIncompatibility.lean}, \code{lean/AuditAxioms.lean}):
+  Contains $25$ formally proved integer/natural algebraic and combinatorial theorems compiled with \code{-DwarningAsError=true}, zero \code{sorry}, zero external imports, and audited via {\footnotesize\texttt{\#print axioms}} to depend exclusively on Lean~4 core axioms:
+  \begin{itemize}\raggedright
+  \item \emph{Theorem~\ref{thm:clifford} \& Corollary~\ref{cor:k-compat} ($6$ theorems):} \code{list_cauchy_schwarz_sq}, \code{soft_threshold_kappa_strict_ordering}, \code{clifford_resource_chain_strict}, \code{clifford_k_compat_gap_identity}, \code{clifford_k_compat_gap_strict_pos}, and \code{clifford_rjm_half_rr_identity}.
+  \item \emph{Theorem~\ref{thm:jordan} \& Corollary~\ref{cor:asymmetric} ($5$ theorems):} \code{jordan_tilted_vs_antipodal_gap_identity}, \code{jordan_tilted_primal_margin}, \code{jordan_four_ratio_strict_chain}, \code{jordan_antipodal_suboptimality_strict}, and \code{sion_orthogonality_contradiction}.
+  \item \emph{Theorem~\ref{thm:weight} ($5$ theorems):} \code{winc_phase2_quadratic_cancellation}, \code{winc_phase2_weierstrass_perfect_square}, \code{winc_phase_boundary_c0_continuity}, \code{winc_phase_boundary_c1_tangency}, and \code{winc_second_derivative_jump_pos}.
+  \item \emph{Theorem~\ref{thm:polygons} ($4$ theorems):} \code{planar_mgon_parent_parity_no_zero_dot}, \code{planar_mgon_resource_strict_ordering}, \code{three_pauli_beats_equatorial_circle}, and \code{five_clifford_beats_bloch_sphere}.
+  \item \emph{Theorem~\ref{thm:mubs} ($5$ theorems):} \code{mub_rr_minus_rg_exact_identity}, \code{mub_tensor_submultiplicativity_exact_identity}, \code{mub_tensor_submultiplicativity_strict_pos}, \code{mub_multicopy_ceiling_strict}, and \code{mub_overlap_dual_bound_monotonicity}.
+  \end{itemize}
+\item \textbf{Zero-Float Symbolic and Matrix Suite} (\code{scripts/verify_quantum_incompatibility.py}, \code{tests/test_quantum_incompatibility.py}):
+  Six \code{pytest} modules using exact rational, algebraic, and symbolic \code{SymPy} arithmetic exclusively, enforced by a static AST audit (\code{ZERO_FLOAT_AST_CLEAN}):
+  \begin{itemize}\raggedright
+  \item Exact $2\times 2$ ($m = 3$) and $4\times 4$ ($m = 5$, $32$-effect parent POVM) Clifford primal--dual closures across uniform, decoupled ($r^* = 2$ and $r^* = 4$ with exact rational $R_g = 1/3$), and strictly $4$-compatible $(m=5, k=4)$ assemblages;
+  \item Explicit $2\times 2$, $3\times 3$, and $4\times 4$ Jordan-block primal parent POVMs and orthogonal dual witnesses at $\theta \in \{\pi/6, \pi/3, \pi/2\}$ and $\eta \in \{1, 9/10\}$;
+  \item Exact symbolic $C^0$, $C^1$, second-derivative jump, and Weierstrass perfect-square checks for $W_{\mathrm{inc}}$, plus explicit $2\times 2$ Phase~I ($\eta = 4/5$) and Phase~II ($\eta = 49/50$, $W_{\mathrm{inc}} = 109/120$) matrix primal--dual closures;
+  \item Explicit $2m$-effect rank-$1$ parent POVMs for all planar regular $m$-gons $m \in \{2, 3, 4, 5, 6\}$ (even and odd, verifying trine $R_g = 1/5$) and symbolic $S^1, S^2$ dimensional separations;
+  \item Explicit Weyl--Heisenberg covariant parent POVMs ($4, 9, 16$ effects) and dual witnesses for two MUBs in $d = 2, 3, 4$ plus symbolic two-MUB separation and tensor-product submultiplicativity.
+  \end{itemize}
+\end{enumerate}
+
+\subsection*{Scope Boundary and Open Problems}
+
+Our exact formulas cover anticommuting Clifford families, arbitrary binary projective pairs (via Jordan's lemma), asymmetric unbiased qubit pairs, planar regular $m$-gons, continuous $S^1/S^2$ limits, and two-MUB tensor products. Four natural open directions remain:
+\begin{enumerate}
+\item \textbf{Biased binary qubit pairs:} While Corollary~\ref{cor:asymmetric} solves $R_g(\vec{a}, \vec{b})$ for arbitrary unbiased pairs, determining the exact closed-form phase diagram of $R_g$ for biased orthogonal pairs~\cite{Yu2010} remains open.
+\item \textbf{Complete $m = d + 1$ MUBs in prime-power dimensions $d \ge 4$:} Determining exact closed formulas for $R_g$ and $W_{\mathrm{inc}}$ of $m \ge 3$ MUBs in general dimension $d$ (beyond the two-MUB regime of Theorem~\ref{thm:mubs}) remains a central open problem~\cite{Designolle2019}.
+\item \textbf{Three or more non-orthogonal projections:} Jordan's lemma applies specifically to pairs $(P, Q)$; extending Theorem~\ref{thm:jordan} and Theorem~\ref{thm:weight} to triples of non-commuting projections with general principal-angle spectra remains open.
+\item \textbf{General compatibility hypergraphs:} Extending Corollary~\ref{cor:k-compat} beyond uniform $k$-subsets to general hypergraphs on weighted Clifford and MUB families is an inviting open direction.
+\end{enumerate}
+
+\section*{Acknowledgments and AI-Assistance Disclosure}
+
+The author thanks the open-source Lean~4 and SymPy communities for verification tooling. Computational exploration, Lean~4 formalization drafting, zero-float symbolic verification scripting, and manuscript typesetting were assisted by Google Antigravity, with all mathematical statements, proofs, and verification artifacts audited and approved by the author.
+
+\begin{thebibliography}{99}
+
+\bibitem{BluhmNechita2018}
+A.~Bluhm and I.~Nechita,
+\emph{Joint measurability of quantum effects and the matrix diamond},
+J.\ Math.\ Phys.\ \textbf{59}, 112202 (2018).
+
+\bibitem{Busch1986}
+P.~Busch,
+\emph{Unsharp reality and joint measurements for spin observables},
+Phys.\ Rev.\ D \textbf{33}, 2253--2261 (1986).
+
+\bibitem{Carmeli2019}
+C.~Carmeli, T.~Heinosaari, and A.~Toigo,
+\emph{Quantum incompatibility witnesses},
+Phys.\ Rev.\ Lett.\ \textbf{122}, 130402 (2019).
+
+\bibitem{Designolle2019}
+S.~Designolle, M.~Farkas, and J.~Kaniewski,
+\emph{Incompatibility robustness of quantum measurements: a unified framework},
+New J.\ Phys.\ \textbf{21}, 113053 (2019).
+
+\bibitem{Guhne2023}
+O.~G\"uhne, E.~Haapasalo, T.~Kraft, J.-P.~Pellonp\"a\"a, and R.~Uola,
+\emph{Colloquium: Incompatible measurements in quantum information science},
+Rev.\ Mod.\ Phys.\ \textbf{95}, 011003 (2023).
+
+\bibitem{Heinosaari2008}
+T.~Heinosaari, D.~Reitzner, and P.~Stano,
+\emph{Notes on joint measurability of quantum observables},
+Found.\ Phys.\ \textbf{38}, 1133--1147 (2008).
+
+\bibitem{Pusey2015}
+M.~F.~Pusey,
+\emph{Verifying the quantum steering ellipsoid},
+J.\ Opt.\ Soc.\ Am.\ B \textbf{32}, A56--A63 (2015).
+
+\bibitem{Skrzypczyk2019}
+P.~Skrzypczyk, I.~\v{S}upi\'c, and D.~Cavalcanti,
+\emph{All sets of incompatible measurements give an advantage in quantum state discrimination},
+Phys.\ Rev.\ Lett.\ \textbf{122}, 130403 (2019).
+
+\bibitem{Uola2015}
+R.~Uola, C.~Budroni, O.~G\"uhne, and J.-P.~Pellonp\"a\"a,
+\emph{One-to-one mapping between steering and joint measurability problems},
+Phys.\ Rev.\ Lett.\ \textbf{115}, 230402 (2015).
+
+\bibitem{Yu2010}
+S.~Yu, N.-l.~Liu, L.~Li, and C.~H.~Oh,
+\emph{Joint measurement of two unsharp observables of a qubit},
+Phys.\ Rev.\ A \textbf{81}, 062116 (2010).
+
+\end{thebibliography}
+
+\end{document}
