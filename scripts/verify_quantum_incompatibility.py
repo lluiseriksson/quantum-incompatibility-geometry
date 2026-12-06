@@ -348,30 +348,19 @@ def _verify_jordan_block_exact(theta: sp.Expr, eta: sp.Expr) -> sp.Expr:
     # --- 3. Explicit matrix primal for R_JM (compatible noise n1=(-1/2,-1/2), n2=(-1/2,+1/2)) ---
     Njm1 = sp.simplify((I2 - (X + Z) / 2) / 2)
     Njm2 = sp.simplify((I2 - (X - Z) / 2) / 2)
-    # Parent POVM of compatible noise: G_n = (1/4)(I-X) + (1/4)(I-Z) etc.
-    Gn_pp, Gn_mm = sp.zeros(2, 2), (I2 - X) / 2
-    Gn_pm, Gn_mp = (I2 - Z) / 2, sp.zeros(2, 2)
-    # Check compatible noise marginals: n1 = (-1/2, -1/2), n2 = (-1/2, +1/2):
-    # G_-- = (I - X)/4, G_+- = (I - Z)/4, G_-+ = (I + Z)/4? Wait:
-    # For u=(-1/2,-1/2), v=(-1/2,+1/2): u+v = (-1, 0), u-v = (0, -1), so G_-- = (I-X)/2, G_-+ = (I-Z)/2 ->
-    # G_++ + G_+- = 0?! No: G_-- = (I-X)/2 has s1=-1,s2=-1; G_-+ = (I-Z)/2 has s1=-1,s2=+1 ->
-    # s1 marginal = -G_-- - G_-+ = -(I - (X+Z)/2) => (I + s1_marg)/2 = (X+Z)/4? Wait:
-    # Let's use explicit formula: G_{s1,s2} = (1/4)(I + s1*n1 + s2*n2):
-    # Wait: for u_x = -1/2, u_z = -1/2: G_-- = (1/2)*(I - X)/2? No: (|u_x| = 1/2, |u_z| = 1/2):
-    # G_-- = (1/2)*(I - X)/2 + (1/2)*(I - X)/2 = (I - X)/2 (gives s1=-1, s2=-1, trace 1/2),
-    # G_-+ = (I - Z)/2 (gives s1=-1, s2=+1, trace 1/2)? Sum of traces = 1+1 = 2! Divide by 2:
-    # G_-- = (I - X)/4, G_++ = (I + X)/4? No: G_-- = (1/2)*(I-X)/2 has trace 1/2, G_-+ = (1/2)*(I-Z)/2 has trace 1/2 -> sum = (2I - X - Z)/4 != I!
-    # Exact parent for u=(-1/2,-1/2), v=(-1/2,+1/2):
-    # u = -1/2(X+Z), v = -1/2(X-Z) -> G_{s1,s2} = (I + s1*u + s2*v)/4? Check:
-    # ++: I - X (PSD!), --: I + X (PSD!), +-: I - Z (PSD!), -+: I + Z (PSD!)! Sum = I!
+    # Explicit 4-effect parent POVM for compatible noise u = -(X+Z)/2, v = -(X-Z)/2:
+    # G_{s1,s2} = (I + s1*u + s2*v)/4 is PSD for all 4 sign pairs and sums to I_2.
+    G_n_sum = sp.zeros(2, 2)
     for s1 in (1, -1):
         for s2 in (1, -1):
             G_n = sp.simplify((I2 - s1 * (X + Z) / 2 - s2 * (X - Z) / 2) / 4)
             _assert_psd_exact(G_n)
-    # Check noisy marginals (A_p + t_rjm * Njm1)/(1 + t_rjm) are compatible (ax_jm + |az_jm| == 1):
+            G_n_sum += G_n
+    assert sp.simplify(G_n_sum - I2) == sp.zeros(2, 2)
+    # Check noisy marginals (A_p + t_rjm * Njm1)/(1 + t_rjm) are tight compatible (ax_jm + |az_jm| == 1):
     ax_jm = sp.simplify((eta * sp.cos(phi) - t_rjm / 2) / (1 + t_rjm))
     az_jm = sp.simplify((eta * sp.sin(phi) - t_rjm / 2) / (1 + t_rjm))
-    assert sp.simplify(ax_jm + abs(az_jm) - 1) <= 0  # tight on maximal block!
+    assert sp.simplify(ax_jm + abs(az_jm) - 1) == 0
 
     # --- 4. Actual unit-antipodal noise threshold t_anti(eta, theta) = R_r / (S_ang + 1) ---
     N_anti1 = sp.simplify((I2 - (2 * P - I2)) / 2)
@@ -416,8 +405,8 @@ def verify_theorem_3_1_jordan_universal_ratio() -> Dict[str, str]:
     assert sp.simplify(4 * (comm_PQ.H * comm_PQ) - sp.Rational(3, 4) * I2) == sp.zeros(2, 2)
 
     # Explicit 4x4 (d=4) Jordan pair hitting the subdominant COMMUTING-COLLAPSE branch (eta*sin(phi_2) < t*/sqrt(2)):
-    # Block 1: theta_1 = pi/2 (phi_1 = pi/4), eta = 1 -> t* = 3 - 2*sqrt(2), t*/sqrt(2) = (3*sqrt(2)-4)/2 ~ 0.1213
-    # Block 2: Pythagorean sin(phi_2) = 5/13? Wait: 5/13 ~ 0.384 > 0.121. Pick sin(phi_2) = 1/10 (or 7/65? 12/37? 9/41? 2*5/(25+1)=10/26; 2*10/(100+1)=20/101; 2*12/(144+1)=24/145; 2*15/(225+1)=30/226; 11/61? 9/41? Use sin(phi_2) = 20/101? No, 20^2+99^2=10201=101^2? Check: 400+9801=10201=101^2! 20/101~0.198; try 2*10*1 = 20, 100-1=99 -> 20/101; try m=17, n=1: 34/290 = 17/145! Check 17^2 + 144^2 = 289 + 20736 = 21025 = 145^2! 17/145 ~ 0.1172 < 0.1213!)
+    # Block 1: theta_1 = pi/2 (phi_1 = pi/4), eta = 1 -> t* = 3 - 2*sqrt(2), t*/sqrt(2) = (3*sqrt(2)-4)/2.
+    # Block 2: Pythagorean triple (17, 144, 145) with sin(phi_2) = 17/145 < (3*sqrt(2)-4)/2.
     assert 17**2 + 144**2 == 145**2
     c2, s2_val = sp.Rational(144, 145), sp.Rational(17, 145)
     t_star = 3 - 2 * sp.sqrt(2)
@@ -728,16 +717,21 @@ def verify_theorem_6_1_mub_and_tensor_submultiplicativity() -> Dict[str, str]:
     phi_4 = sp.simplify((e00 + f00) / sp.sqrt(3))  # ||e00 + f00||^2 = 2*(1 + 1/2) = 3!
     G0_4 = phi_4 * phi_4.H
     marg_A4 = [sp.zeros(4, 4) for _ in range(4)]
+    marg_B4 = [sp.zeros(4, 4) for _ in range(4)]
     for a1 in range(2):
         for a2 in range(2):
-            idx = 2 * a1 + a2
+            idx_a = 2 * a1 + a2
             for b1 in range(2):
                 for b2 in range(2):
+                    idx_b = 2 * b1 + b2
                     U_p = _kron((X2**a1) * (Z2**b1), (X2**a2) * (Z2**b2))
-                    marg_A4[idx] += sp.simplify(U_p * G0_4 * U_p.H / 4)
-    # 1 + R_g(M_2 tensor M_2) = 4/3!
+                    G_ab = sp.simplify(U_p * G0_4 * U_p.H / 4)
+                    marg_A4[idx_a] += G_ab
+                    marg_B4[idx_b] += G_ab
+    # 1 + R_g(M_2 tensor M_2) = 4/3 for BOTH computational and Fourier marginals!
     for idx in range(4):
         _assert_psd_exact(sp.simplify(sp.Rational(4, 3) * marg_A4[idx] - comp22[idx]))
+        _assert_psd_exact(sp.simplify(sp.Rational(4, 3) * marg_B4[idx] - four22[idx]))
 
     # Symbolic identities for all d1, d2 >= 2:
     s1, s2 = sp.symbols("s1 s2", positive=True)
